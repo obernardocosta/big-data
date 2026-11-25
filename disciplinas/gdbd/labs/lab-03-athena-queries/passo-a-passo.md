@@ -161,7 +161,7 @@ aws athena get-query-execution --query-execution-id "$QID" \
 **Porquê:** mostram que, uma vez catalogado, o dado responde SQL comum.
 
 Este passo é só SQL, então o **editor de consultas é o caminho principal**. No
-**Query editor** do Athena, apague a consulta anterior, cole cada uma abaixo e
+**Query editor** do Athena, apague a consulta anterior, cole **uma por vez** (o editor roda um comando por execução) e
 clique em **Run** (no terminal, é só trocar a `--query-string` da consulta do
 passo 4):
 
@@ -177,12 +177,16 @@ SELECT rodada, SUM(gols_mandante + gols_visitante) AS gols
 FROM futebol_auto.jogos
 WHERE rodada IS NOT NULL
 GROUP BY rodada ORDER BY gols DESC;
+```
 
+```sql
 -- Maior goleada da temporada (diferença de gols)
 SELECT data, mandante, visitante, ABS(gols_mandante - gols_visitante) AS diferenca
 FROM futebol.jogos
 ORDER BY diferenca DESC LIMIT 1;
+```
 
+```sql
 -- Jogos com mais gols no total
 SELECT data, mandante, visitante, (gols_mandante + gols_visitante) AS total_gols
 FROM futebol.jogos

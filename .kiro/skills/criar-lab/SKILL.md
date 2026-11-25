@@ -77,3 +77,7 @@ final com link para abrir issue.
 ## Independência entre labs
 
 O lab cria todo recurso de que depende (ex.: `GlueCrawlerLabRole` com `get-role || create-role`), mesmo que outro lab já o crie. Nunca escreva "reutilize do Lab NN" sem o passo de criação. Ver `labs.md`.
+
+## SQL no Athena
+
+Um comando por bloco ```sql, numerado e nomeado, com o aviso "rode uma por vez". Ver `labs.md`.

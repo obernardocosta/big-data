@@ -254,32 +254,68 @@ a mesma pergunta nas duas.
 
 **No console:** abra o [Amazon Athena](https://console.aws.amazon.com/athena/) e
 use o **Query editor** (lembre de configurar o local de resultados, como no
-Lab 03). Rode as consultas abaixo, trocando `SEU-BUCKET` pelo valor de `$BUCKET`:
+Lab 03). Em todas as consultas, troque `SEU-BUCKET` pelo valor de `$BUCKET`.
+
+> **Rode UMA consulta por vez.** O editor do Athena executa um comando por
+> execução: se você colar tudo junto, ele dá erro de sintaxe. Em cada item, apague
+> o editor, cole só aquele bloco, clique em **Run**, espere **Completed** e só
+> então vá ao próximo.
+
+| # | O que faz | Consulta |
+|---|---|---|
+| 1 | cria o database | abaixo |
+| 2 | tabela `premier_csv` (entrada do job) | abaixo |
+| 3 | tabela `premier_parquet` (saída do job) | abaixo |
+| 4 | jogos por mês (Parquet) | abaixo |
+| 5 | gols em casa no **Parquet** | abaixo |
+| 6 | a mesma pergunta no **CSV** (compare o Data scanned) | abaixo |
+
+**1. Database**
 
 ```sql
 CREATE DATABASE IF NOT EXISTS lab05;
+```
 
--- o mesmo dado, em CSV (entrada do job)
+**2. Tabela do CSV cru (entrada do job)**
+
+```sql
 CREATE EXTERNAL TABLE lab05.premier_csv (
   Date string, HomeTeam string, AwayTeam string, FTHG string, FTAG string)
 ROW FORMAT DELIMITED FIELDS TERMINATED BY ','
 LOCATION 's3://SEU-BUCKET/raw/'
 TBLPROPERTIES ('skip.header.line.count'='1');
+```
 
--- e em Parquet (saida do job)
+**3. Tabela do Parquet (saída do job)**
+
+```sql
 CREATE EXTERNAL TABLE lab05.premier_parquet (
   Date string, HomeTeam string, AwayTeam string, FTHG string, FTAG string)
 STORED AS PARQUET
 LOCATION 's3://SEU-BUCKET/parquet/';
+```
 
--- jogos por mes (Date vem como AAAA-MM-DD)
+**4. Jogos por mês** (`Date` vem como AAAA-MM-DD)
+
+```sql
 SELECT substr(Date, 1, 7) AS mes, COUNT(*) AS jogos
 FROM lab05.premier_parquet
 GROUP BY substr(Date, 1, 7) ORDER BY mes;
+```
 
--- quem mais marcou em casa: rode nas DUAS tabelas e compare o "Data scanned"
+**5. Quem mais marcou em casa, no Parquet** (anote o **Data scanned**)
+
+```sql
 SELECT HomeTeam, SUM(CAST(FTHG AS integer)) AS gols_casa
 FROM lab05.premier_parquet
+GROUP BY HomeTeam ORDER BY gols_casa DESC LIMIT 5;
+```
+
+**6. A mesma pergunta no CSV** (compare o **Data scanned** com o do item 5)
+
+```sql
+SELECT HomeTeam, SUM(CAST(FTHG AS integer)) AS gols_casa
+FROM lab05.premier_csv
 GROUP BY HomeTeam ORDER BY gols_casa DESC LIMIT 5;
 ```
 

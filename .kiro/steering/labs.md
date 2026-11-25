@@ -41,6 +41,13 @@ com script idempotente (`get-role || create-role`), e só *reaproveita* se já e
 README e "Pré-requisito" não podem exigir outro lab. O dry-run apenas informa
 (ℹ) quando o recurso falta, pois o passo a passo o cria.
 
+## SQL no Athena: um comando por bloco
+
+O editor do Athena roda **um comando por execução** (issue do Lab 05: o aluno
+colou DDL + SELECTs juntos e deu erro). Todo SQL de lab vai em **blocos
+separados, numerados e nomeados**, com o aviso "rode uma por vez". Nunca
+agrupe `CREATE`/`SELECT` num só bloco ```sql.
+
 ## Pré-requisitos sempre explícitos
 
 O README do lab lista, no topo: conta/perfil AWS, região, tipo de usuário,
