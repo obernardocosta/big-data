@@ -27,7 +27,7 @@ Os passos 1, 2 e 2b são scripts: rode-os no terminal ou no
 export BUCKET="gdbd-lab05-$(whoami)-$RANDOM"
 export REGION="us-east-1"
 export ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
-export ROLE="GlueCrawlerLabRole"   # reutilizada do Lab 02 (precisa de acesso ao S3 do lab)
+export ROLE="GlueCrawlerLabRole"   # o passo 2b cria a role se ela não existir (não depende do Lab 02)
 echo "$BUCKET"   # anote este nome: você vai usá-lo nos passos seguintes
 ```
 
@@ -95,17 +95,38 @@ aws s3 cp transforma.py "s3://$BUCKET/scripts/transforma.py"
 **Como saber que deu certo:** no S3, a pasta `scripts/` do seu bucket tem o
 arquivo `transforma.py`.
 
-## 2b. Dar à role permissão de GRAVAR no bucket do lab
+## 2b. Garantir a role do Glue e dar a ela permissão de GRAVAR no bucket do lab
 
-**Porquê:** a `GlueCrawlerLabRole` do Lab 02 só **lê** o S3 (o Crawler não grava
-dados). Este job grava o Parquet, então a role precisa de escrita. Damos o
+**Porquê:** o Job assume uma role para acessar o S3. Este lab **não depende do
+Lab 02**: se a `GlueCrawlerLabRole` já existe (você fez o Lab 02 e não a apagou),
+o script a reaproveita; se não existe, ele a cria (trust em `glue.amazonaws.com` +
+`AWSGlueServiceRole` + `AmazonS3ReadOnlyAccess`). Depois damos a ela **escrita**,
+porque a role do Crawler só **lê** o S3 e este job grava o Parquet. Damos o
 mínimo: só nos buckets `gdbd-lab*`, não no S3 inteiro. Sem isso o job falha
 com `not authorized to perform: s3:PutObject`.
 
 Uma política IAM em JSON é longa e fácil de errar ao digitar no console, então
-aqui também o **script é o caminho principal**:
+aqui também o **script é o caminho principal**. Para criar a role pelo console,
+siga o [passo 2 do Lab 02](https://github.com/obernardocosta/big-data/blob/main/disciplinas/gdbd/labs/lab-02-glue-crawler/passo-a-passo.md#2-criar-a-iam-role-que-o-glue-vai-assumir).
 
 ```bash
+# 1) cria a role SO se ela nao existir (o Lab 02 pode ter sido limpo)
+if ! aws iam get-role --role-name "$ROLE" >/dev/null 2>&1; then
+  cat > trust.json <<'JSON'
+{ "Version": "2012-10-17",
+  "Statement": [{ "Effect": "Allow",
+    "Principal": {"Service": "glue.amazonaws.com"},
+    "Action": "sts:AssumeRole" }] }
+JSON
+  aws iam create-role --role-name "$ROLE" \
+    --assume-role-policy-document file://trust.json
+  aws iam attach-role-policy --role-name "$ROLE" \
+    --policy-arn arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole
+  aws iam attach-role-policy --role-name "$ROLE" \
+    --policy-arn arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+fi
+
+# 2) escrita nos buckets gdbd-lab* (reaplicar e inofensivo)
 cat > s3-write-lab.json <<'JSON'
 { "Version": "2012-10-17",
   "Statement": [{ "Effect": "Allow",
@@ -114,12 +135,12 @@ cat > s3-write-lab.json <<'JSON'
 JSON
 aws iam put-role-policy --role-name "$ROLE" \
   --policy-name GlueLabS3Write --policy-document file://s3-write-lab.json
-sleep 15   # propagacao do IAM
+sleep 15   # propagacao do IAM (role nova leva alguns segundos)
 ```
 
 **Como saber que deu certo:** no [IAM](https://console.aws.amazon.com/iam/) >
-**Roles** > `GlueCrawlerLabRole` > aba **Permissions**, aparece a política em
-linha (*inline*) `GlueLabS3Write`.
+**Roles** > `GlueCrawlerLabRole` > aba **Permissions**, aparecem as duas políticas
+gerenciadas e a política em linha (*inline*) `GlueLabS3Write`.
 
 ## 3. Criar o Glue Job (ainda NÃO executa nada)
 

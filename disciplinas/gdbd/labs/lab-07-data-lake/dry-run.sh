@@ -67,7 +67,7 @@ if aws iam get-role --role-name "$ROLE" >/dev/null 2>&1; then
   pass "Role '$ROLE' existe."
   info "Garanta LEITURA e ESCRITA no bucket do lab (transforma entre camadas)."
 elif aws iam list-roles --max-items 1 >/dev/null 2>&1; then
-  info "Role nao existe, mas voce tem iam:ListRoles (provavel poder cria-la)."
+  info "Role nao existe, mas o passo a passo a cria sozinho (voce tem iam:ListRoles; confirme iam:CreateRole)."
 else
   bad "Sem a role e sem permissao de IAM. Crie a role como no Lab 02 (passo 2)."
 fi

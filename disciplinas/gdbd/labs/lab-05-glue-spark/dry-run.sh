@@ -72,10 +72,10 @@ fi
 # 5. Role de servico do Glue (necessaria para o Job assumir)
 echo "[5/7] Role do Glue ('$ROLE')"
 if aws iam get-role --role-name "$ROLE" >/dev/null 2>&1; then
-  pass "Role '$ROLE' existe (reaproveitavel do Lab 02)."
+  pass "Role '$ROLE' existe (sera reaproveitada; se nao existisse, o passo a passo a cria)."
   info "Garanta que ela tem acesso de LEITURA/ESCRITA ao bucket do lab."
 elif aws iam list-roles --max-items 1 >/dev/null 2>&1; then
-  info "Role nao existe, mas voce tem iam:ListRoles (provavel poder cria-la)."
+  info "Role nao existe, mas o passo a passo a cria sozinho (voce tem iam:ListRoles; confirme iam:CreateRole)."
 else
   bad "Sem a role e sem permissao de IAM. Crie a role como no Lab 02 (passo 2)."
 fi

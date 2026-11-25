@@ -73,3 +73,7 @@ Siga "Formato do passo a passo: console primeiro, script recolhido" em
 `.kiro/steering/labs.md`: instruções de console visíveis, script AWS CLI em
 `<details>`, slide de demo ao vivo descrevendo o que o instrutor fará, e seção
 final com link para abrir issue.
+
+## Independência entre labs
+
+O lab cria todo recurso de que depende (ex.: `GlueCrawlerLabRole` com `get-role || create-role`), mesmo que outro lab já o crie. Nunca escreva "reutilize do Lab NN" sem o passo de criação. Ver `labs.md`.

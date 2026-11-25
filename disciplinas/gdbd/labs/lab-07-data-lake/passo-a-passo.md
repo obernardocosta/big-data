@@ -106,8 +106,24 @@ df.write.mode("overwrite").option("compression", "gzip").parquet(args["OUTPUT"])
 PY
 aws s3 cp raw_to_clean.py "s3://$BUCKET/scripts/raw_to_clean.py"
 
-# a role precisa GRAVAR na camada Clean (mesmo passo 2b do Lab 05; se ja fez
-# o Lab 05, este comando so reaplica a mesma politica, sem efeito colateral)
+# a role precisa existir e GRAVAR na camada Clean (mesmo passo 2b do Lab 05;
+# se ja fez o Lab 05, reaplicar e inofensivo; nao depende do Lab 02 nem do 05)
+# 1) cria a role SO se ela nao existir (o Lab 02 pode ter sido limpo)
+if ! aws iam get-role --role-name "$ROLE" >/dev/null 2>&1; then
+  cat > trust.json <<'JSON'
+{ "Version": "2012-10-17",
+  "Statement": [{ "Effect": "Allow",
+    "Principal": {"Service": "glue.amazonaws.com"},
+    "Action": "sts:AssumeRole" }] }
+JSON
+  aws iam create-role --role-name "$ROLE" \
+    --assume-role-policy-document file://trust.json
+  aws iam attach-role-policy --role-name "$ROLE" \
+    --policy-arn arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole
+  aws iam attach-role-policy --role-name "$ROLE" \
+    --policy-arn arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+fi
+
 cat > s3-write-lab.json <<'JSON'
 { "Version": "2012-10-17",
   "Statement": [{ "Effect": "Allow",

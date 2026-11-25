@@ -14,6 +14,12 @@ com o passo, o erro e um print.
   na região do lab. Pode levar de horas a dias: peça na primeira semana de aula.
 - **Enquanto isso:** o mesmo PySpark roda no **EMR Serverless** (Lab A da PDN, testado) ou num step do EMR (Lab 06, testado), trocando só o `GlueContext` por `SparkSession`.
 
+## "Role GlueCrawlerLabRole not found" / a role não existe
+
+- Você apagou o Lab 02 (ou nunca o fez). O Lab 05 não depende dele: rode o
+  **passo 2b** do passo a passo, que cria a role se ela não existir e já dá a
+  escrita no S3. Espere ~15 s para o IAM propagar antes de criar o Job.
+
 ## O Job falha com "AccessDenied" ao ler/escrever no S3
 
 - A **role do Glue** (não o seu usuário) é quem acessa o S3 durante o Job.

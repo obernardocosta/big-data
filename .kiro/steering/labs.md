@@ -33,6 +33,14 @@ o ambiente está pronto, **sem criar recursos pagos**. O dry-run deve:
 
 O objetivo é pegar o problema no dia anterior, barato, e não na frente da turma.
 
+## Lab independente: nunca depende de recurso de lab anterior
+
+Aluno apaga recursos entre as aulas (issue #3: a `GlueCrawlerLabRole` do Lab 02
+não existia no Lab 05). Todo lab **cria o que precisa** (role, bucket, database),
+com script idempotente (`get-role || create-role`), e só *reaproveita* se já existir.
+README e "Pré-requisito" não podem exigir outro lab. O dry-run apenas informa
+(ℹ) quando o recurso falta, pois o passo a passo o cria.
+
 ## Pré-requisitos sempre explícitos
 
 O README do lab lista, no topo: conta/perfil AWS, região, tipo de usuário,

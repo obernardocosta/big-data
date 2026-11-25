@@ -37,7 +37,7 @@ Job transforma em Parquet.
 | Tipo de usuário | **IAM** (não use o usuário root) |
 | Região | `us-east-1` (ajuste se sua turma usar outra) |
 | Serviços | AWS Glue (Job/Spark), Amazon S3, Amazon Athena, IAM |
-| Pré-requisito | a role de serviço do Glue (a mesma do Lab 02, com acesso ao S3 do lab) |
+| Pré-requisito | nenhum lab anterior: o passo 2b cria a role do Glue se ela não existir (reaproveita a do Lab 02 se houver) |
 | Ferramentas | AWS CLI v2 configurada |
 
 ## Custo estimado

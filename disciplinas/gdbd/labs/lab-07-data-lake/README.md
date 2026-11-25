@@ -38,7 +38,7 @@ próprio lab.
 | Tipo de usuário | **IAM** (não use o usuário root) |
 | Região | `us-east-1` (ajuste se sua turma usar outra) |
 | Serviços | Amazon S3, AWS Glue (Job + Crawler + Catalog), Amazon Athena, IAM |
-| Pré-requisito | a role de serviço do Glue (dos labs 02/05, com leitura+escrita no S3) |
+| Pré-requisito | nenhum lab anterior: o passo a passo cria a role do Glue se ela não existir (reaproveita a dos labs 02/05 se houver) |
 | Ferramentas | AWS CLI v2 configurada |
 
 ## Custo estimado

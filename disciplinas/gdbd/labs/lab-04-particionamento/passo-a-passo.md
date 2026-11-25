@@ -71,10 +71,11 @@ aws s3 cp part/ "s3://$BUCKET/tabela/" --recursive
 abra o seu bucket > pasta `tabela/` e veja as subpastas `year=2024/` e
 `year=2025/`, cada uma com pastas `month=NN/` e um `jogos.csv` dentro.
 
-## 2. Reaproveitar a role de serviço do Glue
+## 2. Garantir a role de serviço do Glue
 
 **Porquê:** o Crawler precisa de uma role para ler o S3 e escrever no catálogo —
-a mesma lógica do Lab 02. Se já criou a `GlueCrawlerLabRole` lá, reutilize.
+a mesma lógica do Lab 02. Se a `GlueCrawlerLabRole` já existe, reutilize; se não
+existe (o Lab 02 pode ter sido limpo), crie agora. O lab não depende do anterior.
 
 **No console:**
 
@@ -90,9 +91,23 @@ a mesma lógica do Lab 02. Se já criou a `GlueCrawlerLabRole` lá, reutilize.
 <summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
 
 ```bash
-aws iam get-role --role-name GlueCrawlerLabRole >/dev/null 2>&1 \
-  && echo "role ja existe" \
-  || echo "crie a role como no Lab 02 (passo 2) antes de continuar"
+export ROLE="GlueCrawlerLabRole"
+# 1) cria a role SO se ela nao existir (o Lab 02 pode ter sido limpo)
+if ! aws iam get-role --role-name "$ROLE" >/dev/null 2>&1; then
+  cat > trust.json <<'JSON'
+{ "Version": "2012-10-17",
+  "Statement": [{ "Effect": "Allow",
+    "Principal": {"Service": "glue.amazonaws.com"},
+    "Action": "sts:AssumeRole" }] }
+JSON
+  aws iam create-role --role-name "$ROLE" \
+    --assume-role-policy-document file://trust.json
+  aws iam attach-role-policy --role-name "$ROLE" \
+    --policy-arn arn:aws:iam::aws:policy/service-role/AWSGlueServiceRole
+  aws iam attach-role-policy --role-name "$ROLE" \
+    --policy-arn arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+fi
+sleep 15   # propagacao do IAM
 ```
 
 </details>
