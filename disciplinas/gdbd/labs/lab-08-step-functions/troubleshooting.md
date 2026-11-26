@@ -33,11 +33,14 @@ com o passo, o erro e um print.
 
 ## O bloco do Athena não tem o campo "API Parameters" (aparece "Arguments")
 
-- Na aba **Config** do Workflow Studio, o **Query language** está em **JSONata**
-  (o padrão de algumas versões do console). Mude para **JSONPath**: o lab usa
-  `API Parameters`, `ResultPath` e `.$`, que só existem nesse modo. Faça isso
-  **antes** de configurar os blocos. Se já configurou em JSONata, é mais rápido
-  recriar a state machine (ou usar o script recolhido do passo 1).
+- O Workflow Studio está em **JSONata**, e o lab usa **JSONPath** (`API
+  Parameters`, `ResultPath`, `.$`). Em JSONata o campo se chama **Arguments** e a
+  sintaxe é outra, então colar os parâmetros do lab ali não funciona.
+- **Solução que não depende de achar a opção no menu:** abra a aba **Code** do
+  Studio, apague tudo e cole o JSON completo do bloco recolhido do passo 1 (ele
+  não tem `QueryLanguage`, portanto é JSONPath). Volte para **Design**: os blocos
+  agora mostram **API Parameters**. Se preferir, use o script do passo 1 e abra a
+  state machine criada para só **ver o grafo**.
 - Confira também que o bloco é **Athena StartQueryExecution** (aba **Actions**),
   e não um bloco genérico: o painel só mostra os parâmetros da API depois de
   escolher a ação.

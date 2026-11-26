@@ -178,11 +178,14 @@ equivalente ao DAG do Airflow, só que visual.
 1. Abra o [AWS Step Functions](https://console.aws.amazon.com/states/) >
    **State machines** > **Create state machine**. Em **Template**, escolha
    **Blank** e em **Type**, **Standard** (o do nosso ETL, como vimos na aula).
-2. Antes de arrastar os blocos, abra a aba **Config** e confira **Query language**:
-   deixe em **JSONPath**. É nela que o painel de cada bloco mostra **API
-   Parameters**, **ResultPath** e o `.$` que usamos neste lab. Em **JSONata** o
-   campo se chama **Arguments** e a sintaxe é outra (se o campo não aparecer, é
-   por isso; ver o [troubleshooting](troubleshooting.md)).
+2. Antes de arrastar os blocos, confira o painel de qualquer bloco de tarefa: ele
+   deve ter o campo **API Parameters** (modo **JSONPath**, o que este lab usa).
+   Se aparecer **Arguments**, o Studio está em **JSONata** (outra sintaxe) e nem
+   sempre dá para trocar pela aba **Config**. Solução que não depende do menu:
+   abra a aba **Code**, apague tudo, cole o JSON do bloco recolhido "⚡ Prefere o
+   terminal" mais abaixo (ele não tem o campo `QueryLanguage`, então é JSONPath)
+   e volte para **Design**: o grafo aparece pronto e os blocos passam a mostrar
+   **API Parameters**. Dali em diante, os passos 3 em diante valem igual.
 3. No Workflow Studio, em **Design**, use a busca da aba **Actions** (ou **Flow**)
    para arrastar cada bloco abaixo para o canvas, **nesta ordem**, ligando um ao
    próximo. Selecione cada bloco e preencha o painel da direita:
