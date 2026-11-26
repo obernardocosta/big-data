@@ -465,6 +465,7 @@ novo em outra conta. Esse é o ganho de "visual primeiro, código depois".
    git init -q && git config user.email "voce@exemplo.com" && git config user.name "Aluno"
    git add pipeline.asl.json && git commit -qm "v1: pipeline de gols (Athena CTAS)"
    sed -i.bak 's/"MaxAttempts": 2/"MaxAttempts": 3/' pipeline.asl.json
+rm -f pipeline.asl.json.bak   # o sed deixa uma copia de seguranca
    git diff
    ```
 
@@ -487,6 +488,7 @@ git init -q && git config user.email "voce@exemplo.com" && git config user.name 
 git add pipeline.asl.json && git commit -qm "v1: pipeline de gols (Athena CTAS)"
 
 sed -i.bak 's/"MaxAttempts": 2/"MaxAttempts": 3/' pipeline.asl.json
+rm -f pipeline.asl.json.bak   # o sed deixa uma copia de seguranca
 git diff
 
 # implanta a nova versao e confirma
