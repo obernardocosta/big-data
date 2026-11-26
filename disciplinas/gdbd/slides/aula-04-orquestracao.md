@@ -298,12 +298,12 @@ Desenhar a máquina de estados do nosso pipeline
 
 ---
 
-## Mão na massa — sem custo
+## Mão na massa — o fluxo completo
 
 Vamos **modelar juntos**, no Workflow Studio (console) ou no papel, a state
 machine do pipeline que já construímos nas aulas anteriores:
 
-```mermaid {scale: 0.6}
+```mermaid {scale: 0.8}
 flowchart LR
   A[1 TransformarGlue<br/>Retry 2x] --> B[2 RodarCrawler<br/>Catch]
   B --> C{3 TemTabelaNova?}
@@ -312,12 +312,40 @@ flowchart LR
   B -. erro .-> N[NotificarFalha<br/>SNS] --> F([Fail])
 ```
 
-| # | Estado (nome) | Tipo | O que faz | O que você precisa tratar |
-|---|---|---|---|---|
-| 1 | `TransformarGlue` | Task | roda o Glue Job do Lab 05 | **Retry** 2x com *backoff* |
-| 2 | `RodarCrawler` | Task | roda o Crawler para atualizar o catálogo | **Catch** → `NotificarFalha` |
-| 3 | `TemTabelaNova` | Choice | achou tabela nova? segue; senão `Wait` e reavalia | só desenhar |
-| 4 | `ConsultarAthena` | Task | roda a consulta final | só desenhar → **Succeed** |
+<div class="text-right text-sm">
+
+▶ Na próxima página: o mesmo fluxo ao lado do passo a passo →
+
+</div>
+
+---
+
+## Mão na massa — o que cada estado faz
+
+<div class="grid grid-cols-2 gap-6">
+<div>
+
+```mermaid {scale: 0.5}
+flowchart TB
+  A[1 TransformarGlue<br/>Retry 2x] --> B[2 RodarCrawler<br/>Catch]
+  B --> C{3 TemTabelaNova?}
+  C -- sim --> D[4 ConsultarAthena] --> S([Succeed])
+  C -- não --> W[Wait] --> B
+  B -. erro .-> N[NotificarFalha<br/>SNS] --> F([Fail])
+```
+
+</div>
+<div class="text-sm">
+
+| # | Estado | Tipo | O que faz e o que tratar |
+|---|---|---|---|
+| 1 | `TransformarGlue` | Task | roda o Glue Job do Lab 05. **Retry** 2x com *backoff* |
+| 2 | `RodarCrawler` | Task | roda o Crawler e atualiza o catálogo. **Catch** → `NotificarFalha` |
+| 3 | `TemTabelaNova` | Choice | achou tabela nova? segue; senão `Wait` e reavalia. Só desenhar |
+| 4 | `ConsultarAthena` | Task | roda a consulta final. Só desenhar → **Succeed** |
+
+</div>
+</div>
 
 ---
 

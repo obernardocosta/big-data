@@ -69,3 +69,7 @@ src: ./aula-01-catalogo.md
   saber que acertou; gabarito nas notas do instrutor.
 - Valide o visual com `npx slidev export disciplinas/<disciplina>/slides/aula-NN-tema.md --format png --output /tmp/aula`
   e olhe os slides alterados.
+
+## Diagrama + tabela
+
+Dois slides: diagrama grande; depois diagrama pequeno (TB) à esquerda e a tabela à direita. Ver `didatica.md`.

@@ -96,6 +96,13 @@ ser pedida. **Parte é automática:**
    renderizado (`npx slidev export <aula>.md --format png`), não só no build.
    Nada pode vazar pela borda nem sobrar meia tela vazia.
 
+## Diagrama + tabela: dois slides, nunca um só
+
+Diagrama largo com tabela embaixo corta a tabela (aula 4, "Mão na massa"). Use
+um slide com o **diagrama grande** e outro com o **diagrama pequeno à esquerda**
+(`flowchart TB`) e a tabela/passo a passo **à direita** (`grid grid-cols-2`, com
+linha em branco dentro dos `<div>`). O primeiro avisa, à direita, "na próxima página".
+
 ## Separação visual dos slides
 
 Capas (aula, lab, trabalho final) e mudanças de assunto são escuras; o conteúdo
