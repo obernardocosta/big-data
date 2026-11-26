@@ -109,13 +109,11 @@ desligar.
 
 ## Transient Cluster — arquitetura
 
-```mermaid {scale: 0.7}
+```mermaid {scale: 0.82}
 flowchart LR
-  L[AWS Lambda] -->|run_job_flow| E[Sobe cluster EMR]
-  E --> S1[Step 1]
-  S1 --> S2[Step 2]
-  S2 --> T[Todos os steps terminam]
-  T -->|encerra sozinho| X[(Dados no S3)]
+  L[AWS Lambda] -->|run_job_flow| E[Sobe o<br/>cluster EMR]
+  E --> S1[Step 1] --> S2[Step 2]
+  S2 -->|último step termina:<br/>encerra sozinho| X[(Dados no S3)]
 ```
 
 Um Lambda chama `run_job_flow`, que sobe o cluster e enfileira os **steps**.
