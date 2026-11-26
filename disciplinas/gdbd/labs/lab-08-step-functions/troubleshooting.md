@@ -31,6 +31,17 @@ com o passo, o erro e um print.
 - Confirme que, na aba **Config** do Workflow Studio, a role escolhida é a
   `StepFunctionsLabRole`, e não uma role nova gerada automaticamente.
 
+## O bloco do Athena não tem o campo "API Parameters" (aparece "Arguments")
+
+- Na aba **Config** do Workflow Studio, o **Query language** está em **JSONata**
+  (o padrão de algumas versões do console). Mude para **JSONPath**: o lab usa
+  `API Parameters`, `ResultPath` e `.$`, que só existem nesse modo. Faça isso
+  **antes** de configurar os blocos. Se já configurou em JSONata, é mais rápido
+  recriar a state machine (ou usar o script recolhido do passo 1).
+- Confira também que o bloco é **Athena StartQueryExecution** (aba **Actions**),
+  e não um bloco genérico: o painel só mostra os parâmetros da API depois de
+  escolher a ação.
+
 ## `TransformarAthena` falha com "Unable to verify/create output bucket"
 
 - O `bucket` do **Input** da execução está errado (ou é o bucket de propósito

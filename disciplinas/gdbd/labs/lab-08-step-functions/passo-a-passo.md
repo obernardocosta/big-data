@@ -178,7 +178,12 @@ equivalente ao DAG do Airflow, só que visual.
 1. Abra o [AWS Step Functions](https://console.aws.amazon.com/states/) >
    **State machines** > **Create state machine**. Em **Template**, escolha
    **Blank** e em **Type**, **Standard** (o do nosso ETL, como vimos na aula).
-2. No Workflow Studio, em **Design**, use a busca da aba **Actions** (ou **Flow**)
+2. Antes de arrastar os blocos, abra a aba **Config** e confira **Query language**:
+   deixe em **JSONPath**. É nela que o painel de cada bloco mostra **API
+   Parameters**, **ResultPath** e o `.$` que usamos neste lab. Em **JSONata** o
+   campo se chama **Arguments** e a sintaxe é outra (se o campo não aparecer, é
+   por isso; ver o [troubleshooting](troubleshooting.md)).
+3. No Workflow Studio, em **Design**, use a busca da aba **Actions** (ou **Flow**)
    para arrastar cada bloco abaixo para o canvas, **nesta ordem**, ligando um ao
    próximo. Selecione cada bloco e preencha o painel da direita:
 
@@ -193,7 +198,7 @@ equivalente ao DAG do Airflow, só que visual.
 | 7 | Amazon SNS **Publish** | `NotificarFalha` | cole os *API Parameters* (E); próximo: `Falhou` |
 | 8 | **Fail** (aba Flow) | `Falhou` | **Error** `PipelineFalhou`, **Cause** `Veja o historico da execucao` |
 
-3. No topo, abra a aba **Config**: **State machine name** `lab08-pipeline-gols`;
+4. No topo, abra a aba **Config**: **State machine name** `lab08-pipeline-gols`;
    em **Permissions** escolha **Choose an existing role** > `StepFunctionsLabRole`
    (a que o passo 0 criou). Em **Additional configuration**, defina **Timeout**
    `300` segundos (se o `Wait` em *loop* nunca terminar, a execução não fica
