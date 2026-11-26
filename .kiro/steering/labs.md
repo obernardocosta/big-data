@@ -48,6 +48,28 @@ colou DDL + SELECTs juntos e deu erro). Todo SQL de lab vai em **blocos
 separados, numerados e nomeados**, com o aviso "rode uma por vez". Nunca
 agrupe `CREATE`/`SELECT` num só bloco ```sql.
 
+## Lab de integração: o aluno só liga as peças
+
+Quando o lab junta serviços que o aluno já aprendeu (ex.: Lab 08, Step Functions),
+um **script de preparação idempotente** (passo 0) cria bucket, dados, tabela,
+roles e tópico; o tempo de aula vai para o conceito novo. O passo 0 é a exceção
+"script como caminho principal" (preparação sem equivalente simples no console).
+
+## Teste real obrigatório antes de commitar um lab novo
+
+Extraia os blocos do próprio `passo-a-passo.md` (nada de testar uma cópia
+diferente), rode-os numa conta de teste e confira os resultados que o texto
+promete (números, status, e-mail). Depois rode a Limpeza do README e confirme que
+nada ficou. Lições do Lab 08:
+
+- Em `zsh` (Mac), `$VAR:texto` vira modificador: escreva `${REGION}:${ACCOUNT_ID}:...`
+  em ARNs.
+- `sed -i` difere entre Mac e Linux: use `sed -i.bak` nos exemplos.
+- Falha de **SQL** no Athena com `.sync` leva ~1 min por tentativa; para demonstrar
+  `Retry`/`Catch` use um erro que falha **na hora** (bucket de resultados inexistente).
+- `CREATE TABLE IF NOT EXISTS ... AS SELECT` torna o passo idempotente, mas não
+  refaz a tabela: para forçar, `DROP TABLE` antes.
+
 ## Pré-requisitos sempre explícitos
 
 O README do lab lista, no topo: conta/perfil AWS, região, tipo de usuário,

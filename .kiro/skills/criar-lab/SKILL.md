@@ -74,6 +74,13 @@ Siga "Formato do passo a passo: console primeiro, script recolhido" em
 `<details>`, slide de demo ao vivo descrevendo o que o instrutor fará, e seção
 final com link para abrir issue.
 
+## Teste real e lab de integração
+
+Antes de commitar, extraia os blocos do `passo-a-passo.md`, rode-os numa conta de
+teste e faça a Limpeza (ver `labs.md`). Lab que junta serviços já vistos usa um
+passo 0 de preparação por script e deixa o aluno só ligar as peças. Em ARNs use
+`${VAR}`; em `sed -i` use `-i.bak`.
+
 ## Independência entre labs
 
 O lab cria todo recurso de que depende (ex.: `GlueCrawlerLabRole` com `get-role || create-role`), mesmo que outro lab já o crie. Nunca escreva "reutilize do Lab NN" sem o passo de criação. Ver `labs.md`.

@@ -103,6 +103,14 @@ um slide com o **diagrama grande** e outro com o **diagrama pequeno à esquerda*
 (`flowchart TB`) e a tabela/passo a passo **à direita** (`grid grid-cols-2`, com
 linha em branco dentro dos `<div>`). O primeiro avisa, à direita, "na próxima página".
 
+## Atividade em sala é executada de verdade
+
+Nada de atividade "no papel": todo desafio em sala é um **lab que roda** (e tem
+pasta em `labs/`). Prefira **visual primeiro, código depois** quando o serviço
+permitir (ex.: Workflow Studio do Step Functions, depois exportar o JSON e
+versionar no Git). Desafio extra vale **1 ponto extra** apresentado na aula seguinte,
+dito de forma explícita no slide e no README do lab.
+
 ## Separação visual dos slides
 
 Capas (aula, lab, trabalho final) e mudanças de assunto são escuras; o conteúdo

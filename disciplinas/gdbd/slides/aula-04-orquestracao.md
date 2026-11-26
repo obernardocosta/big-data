@@ -64,12 +64,12 @@ Ao final, você será capaz de:
 |---|---|
 | 0:00–0:30 | Chegada: dúvidas da Aula 3 / limpeza do Lab 05 |
 | 0:30–1:00 | O problema: pipelines, dependências e **falhas** |
-| 1:00–1:30 | DAG + Apache Airflow (open source) |
-| 1:30–1:45 | **Intervalo** |
-| 1:45–2:20 | Step Functions: máquina de estados e **ASL** |
-| 2:20–2:50 | Tipos de estado + **Retry/Catch** (o coração da aula) |
-| 2:50–3:20 | **Atividade guiada**: desenhar a state machine do nosso pipeline |
-| 3:20–3:30 | MWAA × Step Functions, Standard × Express, fechamento |
+| 1:00–1:25 | DAG + Apache Airflow (open source) |
+| 1:25–1:40 | **Intervalo** |
+| 1:40–2:10 | Step Functions: máquina de estados e **ASL** |
+| 2:10–2:35 | Tipos de estado + **Retry/Catch** + Standard × Express |
+| 2:35–3:20 | **Lab 08** — desenhar, quebrar e versionar a state machine (5 min de demo + 40 de prática) |
+| 3:20–3:30 | MWAA × Step Functions, fechamento |
 
 ---
 
@@ -314,24 +314,55 @@ use um identificador único para ignorar a repetição).
 layout: section
 ---
 
-# Atividade guiada (em classe)
+# Prática
 
-Desenhar a máquina de estados do nosso pipeline
+Lab 08 — Step Functions: desenhar, quebrar e versionar o pipeline
+
+---
+routeAlias: lab-8
+---
+
+## Prática: ligar as peças no Step Functions
+
+**Problema:** nas aulas anteriores rodamos cada etapa à mão. Agora uma **state
+machine** dispara tudo na ordem certa e **trata a falha**:
+
+- **Desenhar** o pipeline no Workflow Studio: CTAS no Athena → checar o catálogo →
+  top 5 de gols em casa.
+- **Quebrar de propósito** e ver o `Retry` e o `Catch` mandarem um e-mail via SNS.
+- **Exportar o JSON (ASL)** e versioná-lo no Git.
+
+**Resultado esperado:** execução `Succeeded` com o grafo verde, uma execução
+`Failed` com e-mail, e o `pipeline.asl.json` com um *diff* seu.
+
+**Tempo:** 45 min (5 min de demo + 40 min de prática). Um script prepara bucket,
+dados, tabela, role e tópico SNS: aqui você só **liga as peças**.
+
+Instruções versionadas: [`labs/lab-08-step-functions/`](https://github.com/obernardocosta/big-data/tree/main/disciplinas/gdbd/labs/lab-08-step-functions) · achou um problema? [abra uma issue](https://github.com/obernardocosta/big-data/issues/new?template=problema-no-lab.yml&title=%5BGDBD+Lab+08%5D+&labels=lab)
+
+Serviços: [Step Functions](https://aws.amazon.com/step-functions/) · [Workflow Studio](https://docs.aws.amazon.com/step-functions/latest/dg/workflow-studio.html) · [Athena CTAS](https://docs.aws.amazon.com/athena/latest/ug/ctas.html) · [SNS](https://aws.amazon.com/sns/)
+
+<!--
+Ligue ao conceito: DAG do Airflow = máquina de estados do Step Functions.
+Instrutor: rode o dry-run.sh do Lab 08 ANTES da aula (ver agenda).
+Nota de tempo: o lab usa os 45 min do bloco 2:35–3:20 do roteiro. Ponto de
+parada seguro: depois do passo 2 (execução Succeeded); passos 3 e 4 viram demo.
+-->
 
 ---
 
 ## Mão na massa — o fluxo completo
 
-Vamos **modelar juntos**, no Workflow Studio (console) ou no papel, a state
-machine do pipeline que já construímos nas aulas anteriores:
+O pipeline que vamos montar no Workflow Studio. A transformação roda um **CTAS no
+Athena** (no lugar do Glue Job do exemplo "Retry e Catch"); o `Retry`/`Catch` é o mesmo:
 
 ```mermaid {scale: 0.8}
 flowchart LR
-  A[1 TransformarGlue<br/>Retry 2x] --> B[2 RodarCrawler<br/>Catch]
+  A[1 TransformarAthena<br/>Retry 2x + Catch] --> B[2 VerificarTabela]
   B --> C{3 TemTabelaNova?}
-  C -- sim --> D[4 ConsultarAthena] --> S([Succeed])
-  C -- não --> W[Wait] --> B
-  B -. erro .-> N[NotificarFalha<br/>SNS] --> F([Fail])
+  C -- sim --> D[4 ConsultarAthena] --> S([Sucesso])
+  C -- não --> W[EsperarTabela] --> B
+  A -. erro .-> N[NotificarFalha<br/>SNS] --> F([Falhou])
 ```
 
 <div class="text-right text-sm">
@@ -347,13 +378,13 @@ flowchart LR
 <div class="grid grid-cols-2 gap-6">
 <div>
 
-```mermaid {scale: 0.5}
+```mermaid {scale: 0.45}
 flowchart TB
-  A[1 TransformarGlue<br/>Retry 2x] --> B[2 RodarCrawler<br/>Catch]
+  A[1 TransformarAthena<br/>Retry 2x + Catch] --> B[2 VerificarTabela]
   B --> C{3 TemTabelaNova?}
-  C -- sim --> D[4 ConsultarAthena] --> S([Succeed])
-  C -- não --> W[Wait] --> B
-  B -. erro .-> N[NotificarFalha<br/>SNS] --> F([Fail])
+  C -- sim --> D[4 ConsultarAthena] --> S([Sucesso])
+  C -- não --> W[EsperarTabela] --> B
+  A -. erro .-> N[NotificarFalha<br/>SNS] --> F([Falhou])
 ```
 
 </div>
@@ -361,48 +392,135 @@ flowchart TB
 
 | # | Estado | Tipo | O que faz e o que tratar |
 |---|---|---|---|
-| 1 | `TransformarGlue` | Task | roda o Glue Job do Lab 05. **Retry** 2x com *backoff* |
-| 2 | `RodarCrawler` | Task | roda o Crawler e atualiza o catálogo. **Catch** → `NotificarFalha` |
-| 3 | `TemTabelaNova` | Choice | achou tabela nova? segue; senão `Wait` e reavalia. Só desenhar |
-| 4 | `ConsultarAthena` | Task | roda a consulta final. Só desenhar → **Succeed** |
+| 1 | `TransformarAthena` | Task `.sync` | CTAS: CSV vira Parquet. **Retry** 2x com *backoff* + **Catch** → `NotificarFalha` |
+| 2 | `VerificarTabela` | Task | `glue:getTables`: a tabela Parquet existe no catálogo? |
+| 3 | `TemTabelaNova` | Choice | existe? segue; senão `EsperarTabela` (Wait) e volta ao 2 |
+| 4 | `ConsultarAthena` | Task `.sync` | top 5 de gols em casa → `Sucesso` |
+| – | `NotificarFalha` | Task (SNS) | e-mail de falha → `Falhou` (Fail) |
 
 </div>
 </div>
 
 ---
 
-## O desafio, em uma frase
+## Lab 08 — o que entregar
 
-**Escreva o JSON (ASL) só dos estados 1 e 2**, em duplas, no papel ou no
-Workflow Studio. **Não precisa executar nem criar nada na AWS.**
+| # | Entrega | Como saber que acertou |
+|---|---|---|
+| 1 | State machine `lab08-pipeline-gols` desenhada no Workflow Studio e executada | execução **Succeeded**, grafo verde, top 5 com Manchester City FC 43 e Liverpool FC 42 |
+| 2 | Uma execução **com falha provocada** (bucket inexistente no input) | 3 eventos `TaskFailed` (1 + 2 retentativas), estado `Falhou` e **e-mail do SNS** na caixa |
+| 3 | `pipeline.asl.json` exportado e versionado no Git | `git diff` mostra a linha `MaxAttempts` de 2 para 3, e a execução seguinte continua **Succeeded** |
 
-- **Estado 1 `TransformarGlue`**: copie o modelo do slide "Retry e Catch" e
-  confira que tem `.sync`, `Retry` e `Next: RodarCrawler`.
-- **Estado 2 `RodarCrawler`**: o mesmo molde, com `Catch` desviando para
-  `NotificarFalha`. Dica: o recurso é
-  `arn:aws:states:::aws-sdk:glue:startCrawler`.
-- **Como saber que acertou:** o estado 1 tem `Retry`, o estado 2 tem `Catch`, e
-  um aponta para o outro por `Next`.
+**Desafio extra (1 ponto extra):** troque o `TransformarAthena` (CTAS) por
+**Glue Job + Glue Crawler** (`startJobRun.sync`, `startCrawler`, `Wait` +
+`getCrawler`) e **apresente na próxima aula**. O job `lab08-transforma-premier`
+já vem criado pelo script de preparação.
 
 <!--
-Esta atividade preenche ~30 min de forma ativa, sem criar recurso pago. Peça que
-desenhem no Workflow Studio (não precisa executar) ou no quadro. Discuta erros
-comuns: esquecer o .sync, não tratar Catch, Retry sem backoff.
+Gabarito (ASL completo, o mesmo do script recolhido do passo 1 do lab):
 
-Gabarito (estados 1 e 2):
-"TransformarGlue": { "Type": "Task",
-  "Resource": "arn:aws:states:::glue:startJobRun.sync",
-  "Parameters": { "JobName": "lab05-transforma-premier" },
-  "Retry": [ { "ErrorEquals": ["States.ALL"], "MaxAttempts": 2,
-               "BackoffRate": 2.0, "IntervalSeconds": 10 } ],
-  "Next": "RodarCrawler" },
-"RodarCrawler": { "Type": "Task",
-  "Resource": "arn:aws:states:::aws-sdk:glue:startCrawler",
-  "Parameters": { "Name": "crawler-jogos" },
-  "Catch": [ { "ErrorEquals": ["States.ALL"], "Next": "NotificarFalha" } ],
-  "Next": "TemTabelaNova" }
-Ajuste o nome do crawler ao usado no Lab 02. O startCrawler é assíncrono (não
-tem .sync); na prática, mencione que se espera o fim com Wait + GetCrawler.
+{
+  "Comment": "Lab 08 - pipeline de gols da Premier League (CSV -> Parquet -> consulta)",
+  "StartAt": "TransformarAthena",
+  "TimeoutSeconds": 300,
+  "States": {
+    "TransformarAthena": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
+      "Parameters": {
+        "QueryString": "CREATE TABLE IF NOT EXISTS lab08.premier_parquet WITH (format = 'PARQUET', parquet_compression = 'GZIP') AS SELECT date, hometeam, awayteam, CAST(fthg AS integer) AS fthg, CAST(ftag AS integer) AS ftag FROM lab08.premier_csv",
+        "QueryExecutionContext": { "Database": "lab08" },
+        "ResultConfiguration": { "OutputLocation.$": "States.Format('s3://{}/athena-results/', $.bucket)" }
+      },
+      "ResultPath": null,
+      "Retry": [
+        { "ErrorEquals": ["States.ALL"], "MaxAttempts": 2, "BackoffRate": 2.0, "IntervalSeconds": 5 }
+      ],
+      "Catch": [
+        { "ErrorEquals": ["States.ALL"], "ResultPath": "$.erro", "Next": "NotificarFalha" }
+      ],
+      "Next": "VerificarTabela"
+    },
+    "VerificarTabela": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:glue:getTables",
+      "Parameters": { "DatabaseName": "lab08", "Expression": "premier_parquet" },
+      "ResultPath": "$.verificacao",
+      "Next": "TemTabelaNova"
+    },
+    "TemTabelaNova": {
+      "Type": "Choice",
+      "Choices": [
+        { "Variable": "$.verificacao.TableList[0]", "IsPresent": true, "Next": "ConsultarAthena" }
+      ],
+      "Default": "EsperarTabela"
+    },
+    "EsperarTabela": {
+      "Type": "Wait",
+      "Seconds": 5,
+      "Next": "VerificarTabela"
+    },
+    "ConsultarAthena": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
+      "Parameters": {
+        "QueryString": "SELECT hometeam, SUM(fthg) AS gols_casa FROM lab08.premier_parquet GROUP BY hometeam ORDER BY gols_casa DESC LIMIT 5",
+        "QueryExecutionContext": { "Database": "lab08" },
+        "ResultConfiguration": { "OutputLocation.$": "States.Format('s3://{}/athena-results/', $.bucket)" }
+      },
+      "ResultPath": "$.consulta",
+      "Next": "Sucesso"
+    },
+    "Sucesso": { "Type": "Succeed" },
+    "NotificarFalha": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn.$": "$.topicArn",
+        "Message.$": "States.Format('Pipeline de gols falhou: {}', $.erro.Error)"
+      },
+      "Next": "Falhou"
+    },
+    "Falhou": { "Type": "Fail", "Error": "PipelineFalhou", "Cause": "Veja o historico da execucao" }
+  }
+}
+
+Pontos para discutir: .sync (espera o Athena terminar), ResultPath (null no
+Transformar mantém o input; $.verificacao e $.consulta guardam resultados),
+TimeoutSeconds protegendo o loop Wait, IF NOT EXISTS = idempotência (liga ao
+at-least-once do Express). A falha com bucket errado é imediata (~20 s); um erro
+de SQL leva ~1 min por tentativa (o .sync confere o estado a cada ~1 min).
+Desafio extra validado: startJobRun.sync + startCrawler + Wait/getCrawler
+(READY) termina em Succeeded em ~4,5 min; o startCrawler não tem .sync.
+-->
+
+---
+
+## Demo ao vivo — Lab 08 (instrutor)
+
+**O que o instrutor vai fazer, passo a passo, no console:**
+
+1. **CloudShell:** rodar o script de preparação (passo 0) e mostrar o bloco `PRONTO`
+   com a role e o input da execução. Confirmar a assinatura do SNS no e-mail.
+2. **Step Functions > Create state machine > Blank > Standard:** arrastar o estado
+   `TransformarAthena`, marcar **Wait for task to complete** (`.sync`) e colar os
+   *API Parameters* (o CTAS).
+3. **Error handling:** *Retrier* (2 tentativas, *backoff* 2.0) e *Catcher* para
+   `NotificarFalha`; ligar os demais estados, inclusive o *loop* do `Wait`.
+4. **Config:** nome `lab08-pipeline-gols`, role `StepFunctionsLabRole`, **Create**.
+5. **Start execution** com o input do passo 0 e acompanhar a **Graph view** até
+   **Succeeded**; abrir o Athena e ver o top 5.
+6. **Start execution** com um bucket inexistente: ver o `Retry` e o `Catch`, e o
+   **e-mail**. Depois **Edit > Code**, copiar o JSON e mostrar no Git.
+
+Depois da demo, **você repete no console** seguindo o [passo a passo do Lab 08](https://github.com/obernardocosta/big-data/blob/main/disciplinas/gdbd/labs/lab-08-step-functions/passo-a-passo.md). Cada passo tem um script **AWS CLI** recolhido, para quem travar ou quiser acelerar.
+
+<!--
+Antes da aula: rodar o dry-run.sh do Lab 08 (e, na 1ª vez numa conta, com
+--check-account) e deixar um bucket e uma state machine PRONTOS como plano B se
+o Workflow Studio estiver lento. Na demo, mostre só o essencial dos passos 2–3
+(os blocos repetidos podem ser copiados prontos). Nomes de menu mudam: revise no
+console antes da aula.
 -->
 
 ---
