@@ -289,6 +289,28 @@ Dois tipos de workflow — a escolha é de **duração e volume**:
 Para orquestrar um ETL diário (Glue → Crawler → Athena), use **Standard**.
 
 ---
+
+## Quando usar o Express? Três perguntas
+
+Use **Express** só se as **três** respostas forem **sim**; senão (ou na dúvida), **Standard**.
+
+| # | Pergunta | Loja com 50 mil pedidos/min | Nosso pipeline (Glue → Crawler → Athena) |
+|---|---|---|---|
+| 1 | Cada execução termina em **menos de 5 min**? | sim (< 1 s cada) | **não** (o Glue Job pode passar de 5 min) |
+| 2 | São **milhares ou milhões** de execuções? | sim | **não** (1 por dia) |
+| 3 | **Repetir** a mesma execução é inofensivo (*idempotente*)? | sim (mesmo ID só sobrescreve) | **não** (rodar o Glue duas vezes custa dinheiro) |
+| | **Escolha** | **Express** (mais barato no volume) | **Standard** |
+
+<!--
+At-least-once = a AWS pode repetir um passo se algo falhar no meio. O Express
+abre mão do registro durável de cada estado (por isso é rápido e barato), e o
+preço é essa possível repetição. Exemplos de operação idempotente: gravar no
+DynamoDB com a mesma chave, converter imagem e salvar com o mesmo nome. Não
+idempotente: cobrar cartão, enviar e-mail, rodar Glue Job caro (a menos que se
+use um identificador único para ignorar a repetição).
+-->
+
+---
 layout: section
 ---
 
