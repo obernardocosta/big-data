@@ -195,24 +195,24 @@ equivalente ao DAG do Airflow, só que visual.
 2. No Workflow Studio, em **Design**, use a busca da aba **Actions** (ou **Flow**)
    para arrastar cada bloco abaixo para o canvas, **nesta ordem**, ligando um ao
    próximo. Selecione cada bloco e preencha o painel da direita (os nomes de aba
-   variam; o campo que importa é o **Arguments**):
+   variam; o campo que importa é o **Arguments**). Onde a tabela diz **(A)**,
+   **(B)**…, clique no link: ele leva ao texto pronto para copiar, logo abaixo da
+   tabela.
+
+<a id="tabela-blocos"></a>
 
 | # | Bloco (busque por) | **State name** | O que configurar |
 |---|---|---|---|
-| 1 | Athena **StartQueryExecution** | `TransformarAthena` | marque **Wait for task to complete** (é o `.sync`); em **Arguments**, cole (A); em **Error handling** crie 1 *Retrier* e 1 *Catcher* (B) |
-| 2 | AWS Glue **GetTables** | `VerificarTabela` | em **Arguments**, cole (C) |
+| 1 | Athena **StartQueryExecution** | `TransformarAthena` | marque **Wait for task to complete** (é o `.sync`); em **Arguments**, cole o bloco [**(A)** ↓](#a-transformar-arguments); em **Error handling** crie 1 *Retrier* e 1 *Catcher* como na tabela [**(B)** ↓](#b-transformar-erros) |
+| 2 | AWS Glue **GetTables** | `VerificarTabela` | em **Arguments**, cole o bloco [**(C)** ↓](#c-verificar-arguments) |
 | 3 | **Choice** (aba Flow) | `TemTabelaNova` | regra 1: em **Condition**, cole `{% $count($states.input.TableList) > 0 %}` e escolha o próximo `ConsultarAthena`; **Default rule** → `EsperarTabela` |
 | 4 | **Wait** (aba Flow) | `EsperarTabela` | **Seconds** `5`; próximo: volte para `VerificarTabela` (isso cria o *loop*) |
-| 5 | Athena **StartQueryExecution** | `ConsultarAthena` | marque **Wait for task to complete**; em **Arguments**, cole (D) |
+| 5 | Athena **StartQueryExecution** | `ConsultarAthena` | marque **Wait for task to complete**; em **Arguments**, cole o bloco [**(D)** ↓](#d-consultar-arguments) |
 | 6 | **Succeed** (aba Flow) | `Sucesso` | fim do caminho feliz (depois de `ConsultarAthena`) |
-| 7 | Amazon SNS **Publish** | `NotificarFalha` | em **Arguments**, cole (E); próximo: `Falhou` |
+| 7 | Amazon SNS **Publish** | `NotificarFalha` | em **Arguments**, cole o bloco [**(E)** ↓](#e-notificar-arguments); próximo: `Falhou` |
 | 8 | **Fail** (aba Flow) | `Falhou` | **Error** `PipelineFalhou`, **Cause** `Veja o historico da execucao` |
 
-3. No topo, abra a aba **Config**: **State machine name** `lab08-pipeline-gols`;
-   em **Permissions** escolha **Choose an existing role** > `StepFunctionsLabRole`
-   (a que o passo 0 criou). Em **Additional configuration**, defina **Timeout**
-   `300` segundos (se o `Wait` em *loop* nunca terminar, a execução não fica
-   rodando para sempre). Clique em **Create**.
+<a id="a-transformar-arguments"></a>
 
 **(A) Arguments do `TransformarAthena`** (o CTAS: CSV vira Parquet; o
 `IF NOT EXISTS` deixa o passo **idempotente**: rodar duas vezes não quebra):
@@ -227,6 +227,10 @@ equivalente ao DAG do Airflow, só que visual.
 }
 ```
 
+[↑ voltar para a tabela](#tabela-blocos)
+
+<a id="b-transformar-erros"></a>
+
 **(B) Error handling do `TransformarAthena`:**
 
 | | Campo | Valor |
@@ -237,11 +241,19 @@ equivalente ao DAG do Airflow, só que visual.
 | | Fallback state | `NotificarFalha` |
 | | Output | `{% $states.errorOutput %}` (passa o erro para o e-mail) |
 
+[↑ voltar para a tabela](#tabela-blocos)
+
+<a id="c-verificar-arguments"></a>
+
 **(C) Arguments do `VerificarTabela`:**
 
 ```json
 { "DatabaseName": "lab08", "Expression": "premier_parquet" }
 ```
+
+[↑ voltar para a tabela](#tabela-blocos)
+
+<a id="d-consultar-arguments"></a>
 
 **(D) Arguments do `ConsultarAthena`:**
 
@@ -255,6 +267,10 @@ equivalente ao DAG do Airflow, só que visual.
 }
 ```
 
+[↑ voltar para a tabela](#tabela-blocos)
+
+<a id="e-notificar-arguments"></a>
+
 **(E) Arguments do `NotificarFalha`:**
 
 ```json
@@ -263,6 +279,14 @@ equivalente ao DAG do Airflow, só que visual.
   "Message": "{% 'Pipeline de gols falhou: ' & $states.input.Error %}"
 }
 ```
+
+[↑ voltar para a tabela](#tabela-blocos)
+
+3. No topo, abra a aba **Config**: **State machine name** `lab08-pipeline-gols`;
+   em **Permissions** escolha **Choose an existing role** > `StepFunctionsLabRole`
+   (a que o passo 0 criou). Em **Additional configuration**, defina **Timeout**
+   `300` segundos (se o `Wait` em *loop* nunca terminar, a execução não fica
+   rodando para sempre). Clique em **Create**.
 
 **Como saber que deu certo:** o grafo mostra o fluxo do slide "Mão na massa" (o
 `TransformarAthena` com uma seta pontilhada para `NotificarFalha`, o *loop*

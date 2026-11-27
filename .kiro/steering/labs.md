@@ -79,6 +79,13 @@ Passo em que o aluno **monta algo visualmente** (ex.: Workflow Studio no Lab 08)
 mostra, antes das instruções, um **print do resultado final** (`img/` na pasta do
 lab, com texto alternativo). Só a tabela de blocos não deixa imaginar o desenho.
 
+## Referência dentro do passo a passo é link clicável
+
+Tabela que manda "cole (A)" para um bloco mais abaixo confunde o aluno (Lab 08).
+Toda referência interna vira link (`[**(A)** ↓](#a-...)` apontando para um
+`<a id="a-..."></a>` antes do bloco), cada bloco termina com
+`[↑ voltar para a tabela](#...)`, e os blocos ficam **logo depois** da tabela.
+
 ## Pré-requisitos sempre explícitos
 
 O README do lab lista, no topo: conta/perfil AWS, região, tipo de usuário,

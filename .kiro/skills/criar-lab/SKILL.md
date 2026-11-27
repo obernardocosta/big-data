@@ -86,6 +86,11 @@ passo 0 de preparação por script e deixa o aluno só ligar as peças. Em ARNs 
 Se o aluno monta algo no console visualmente, coloque um print do resultado
 esperado (`labs/lab-NN-nome/img/`) antes das instruções do passo. Ver `labs.md`.
 
+## Referências internas clicáveis
+
+Se uma tabela de passos aponta para blocos de texto mais abaixo, use link com
+âncora (`<a id>`) e um "↑ voltar para a tabela" depois de cada bloco. Ver `labs.md`.
+
 ## Independência entre labs
 
 O lab cria todo recurso de que depende (ex.: `GlueCrawlerLabRole` com `get-role || create-role`), mesmo que outro lab já o crie. Nunca escreva "reutilize do Lab NN" sem o passo de criação. Ver `labs.md`.
