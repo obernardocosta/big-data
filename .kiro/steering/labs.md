@@ -73,6 +73,12 @@ nada ficou. Lições do Lab 08:
   expressões `{% %}`) e nem sempre deixa trocar para JSONPath. Lab de Step
   Functions usa **JSONata**; nada de `Parameters`/`ResultPath`/`.$`.
 
+## Montagem visual tem print do resultado esperado
+
+Passo em que o aluno **monta algo visualmente** (ex.: Workflow Studio no Lab 08)
+mostra, antes das instruções, um **print do resultado final** (`img/` na pasta do
+lab, com texto alternativo). Só a tabela de blocos não deixa imaginar o desenho.
+
 ## Pré-requisitos sempre explícitos
 
 O README do lab lista, no topo: conta/perfil AWS, região, tipo de usuário,

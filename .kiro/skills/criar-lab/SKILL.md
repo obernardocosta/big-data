@@ -81,6 +81,11 @@ teste e faça a Limpeza (ver `labs.md`). Lab que junta serviços já vistos usa 
 passo 0 de preparação por script e deixa o aluno só ligar as peças. Em ARNs use
 `${VAR}`; em `sed -i` use `-i.bak`.
 
+## Print do resultado em montagem visual
+
+Se o aluno monta algo no console visualmente, coloque um print do resultado
+esperado (`labs/lab-NN-nome/img/`) antes das instruções do passo. Ver `labs.md`.
+
 ## Independência entre labs
 
 O lab cria todo recurso de que depende (ex.: `GlueCrawlerLabRole` com `get-role || create-role`), mesmo que outro lab já o crie. Nunca escreva "reutilize do Lab NN" sem o passo de criação. Ver `labs.md`.

@@ -183,6 +183,10 @@ equivalente ao DAG do Airflow, só que visual.
 > exemplo, `{% $states.context.Execution.Input.bucket %}` lê o `bucket` do **input
 > da execução**, assim o JSON não tem o nome do *seu* bucket e pode ir para o Git.
 
+**Assim deve ficar o seu desenho** (use como referência enquanto monta):
+
+![State machine lab08-pipeline-gols no Workflow Studio: TransformarAthena, VerificarTabela, TemTabelaNova, ConsultarAthena e Sucesso no caminho feliz; EsperarTabela voltando para VerificarTabela; Catch de TransformarAthena indo para NotificarFalha e Falhou](img/workflow-studio-esperado.png)
+
 **No console:**
 
 1. Abra o [AWS Step Functions](https://console.aws.amazon.com/states/) >
