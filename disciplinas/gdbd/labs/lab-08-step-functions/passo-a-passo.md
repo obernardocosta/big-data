@@ -70,7 +70,11 @@ for m in dados['matches']:
 aws s3 cp premier.csv "s3://$BUCKET/raw/premier.csv"
 
 # 2) database e tabela CSV no catalogo (Athena/Glue Data Catalog)
+#    Se voce rodar o passo 0 de novo, ele cria OUTRO bucket: por isso apagamos as
+#    tabelas antigas (so o catalogo; os dados no S3 ficam) e as recriamos aqui.
 rodar_athena "CREATE DATABASE IF NOT EXISTS lab08"
+rodar_athena "DROP TABLE IF EXISTS lab08.premier_parquet"
+rodar_athena "DROP TABLE IF EXISTS lab08.premier_csv"
 rodar_athena "CREATE EXTERNAL TABLE IF NOT EXISTS lab08.premier_csv (Date string, HomeTeam string, AwayTeam string, FTHG string, FTAG string) ROW FORMAT DELIMITED FIELDS TERMINATED BY ',' LOCATION 's3://$BUCKET/raw/' TBLPROPERTIES ('skip.header.line.count'='1')"
 
 # 3) role do Glue (cria so se nao existir) + escrita no S3 do lab
@@ -110,13 +114,13 @@ df.write.mode("overwrite").option("compression", "gzip").parquet(args["OUTPUT"])
 PY
 aws s3 cp transforma.py "s3://$BUCKET/scripts/transforma.py"
 sleep 15   # propagacao do IAM (role nova leva alguns segundos)
-aws glue get-job --job-name lab08-transforma-premier >/dev/null 2>&1 \
-  || aws glue create-job --name lab08-transforma-premier \
-       --role "arn:aws:iam::${ACCOUNT_ID}:role/$GLUE_ROLE" \
-       --glue-version "4.0" --number-of-workers 2 --worker-type G.1X \
-       --command "Name=glueetl,ScriptLocation=s3://$BUCKET/scripts/transforma.py,PythonVersion=3" \
-       --default-arguments "{\"--INPUT\":\"s3://$BUCKET/raw/\",\"--OUTPUT\":\"s3://$BUCKET/parquet-glue/\"}" \
-  || echo "⚠ Nao consegui criar o Glue Job (conta bloqueada no Glue?). So afeta o desafio extra."
+# cria o job, ou ATUALIZA se ja existir (rodar o passo 0 de novo cria outro bucket)
+JOB_CONF="{\"Role\":\"arn:aws:iam::${ACCOUNT_ID}:role/$GLUE_ROLE\",\"GlueVersion\":\"4.0\",\"WorkerType\":\"G.1X\",\"NumberOfWorkers\":2,\"Command\":{\"Name\":\"glueetl\",\"ScriptLocation\":\"s3://$BUCKET/scripts/transforma.py\",\"PythonVersion\":\"3\"},\"DefaultArguments\":{\"--INPUT\":\"s3://$BUCKET/raw/\",\"--OUTPUT\":\"s3://$BUCKET/parquet-glue/\"}}"
+if aws glue get-job --job-name lab08-transforma-premier >/dev/null 2>&1; then
+  aws glue update-job --job-name lab08-transforma-premier --job-update "$JOB_CONF" >/dev/null
+else
+  aws glue create-job --name lab08-transforma-premier --cli-input-json "$(echo "$JOB_CONF" | python3 -c 'import json,sys; c=json.load(sys.stdin); c["Name"]="lab08-transforma-premier"; print(json.dumps(c))')" >/dev/null
+fi || echo "⚠ Nao consegui criar o Glue Job (conta bloqueada no Glue?). So afeta o desafio extra."
 
 # 5) topico SNS que recebe o aviso de falha + assinatura por e-mail
 export TOPIC_ARN="$(aws sns create-topic --name lab08-falhas --query TopicArn --output text)"
@@ -173,41 +177,40 @@ tabela `premier_csv`.
 "Mão na massa") e o Step Functions guarda isso como uma máquina de estados. É o
 equivalente ao DAG do Airflow, só que visual.
 
+> **JSONata:** o Workflow Studio cria state machines novas com a linguagem de
+> consulta **JSONata** (a recomendada pela AWS). Nela, cada bloco tem um campo
+> **Arguments** (o que vai para o serviço) e expressões entre `{% ... %}`. Por
+> exemplo, `{% $states.context.Execution.Input.bucket %}` lê o `bucket` do **input
+> da execução**, assim o JSON não tem o nome do *seu* bucket e pode ir para o Git.
+
 **No console:**
 
 1. Abra o [AWS Step Functions](https://console.aws.amazon.com/states/) >
    **State machines** > **Create state machine**. Em **Template**, escolha
    **Blank** e em **Type**, **Standard** (o do nosso ETL, como vimos na aula).
-2. Antes de arrastar os blocos, confira o painel de qualquer bloco de tarefa: ele
-   deve ter o campo **API Parameters** (modo **JSONPath**, o que este lab usa).
-   Se aparecer **Arguments**, o Studio está em **JSONata** (outra sintaxe) e nem
-   sempre dá para trocar pela aba **Config**. Solução que não depende do menu:
-   abra a aba **Code**, apague tudo, cole o JSON do bloco recolhido "⚡ Prefere o
-   terminal" mais abaixo (ele não tem o campo `QueryLanguage`, então é JSONPath)
-   e volte para **Design**: o grafo aparece pronto e os blocos passam a mostrar
-   **API Parameters**. Dali em diante, os passos 3 em diante valem igual.
-3. No Workflow Studio, em **Design**, use a busca da aba **Actions** (ou **Flow**)
+2. No Workflow Studio, em **Design**, use a busca da aba **Actions** (ou **Flow**)
    para arrastar cada bloco abaixo para o canvas, **nesta ordem**, ligando um ao
-   próximo. Selecione cada bloco e preencha o painel da direita:
+   próximo. Selecione cada bloco e preencha o painel da direita (os nomes de aba
+   variam; o campo que importa é o **Arguments**):
 
 | # | Bloco (busque por) | **State name** | O que configurar |
 |---|---|---|---|
-| 1 | Athena **StartQueryExecution** | `TransformarAthena` | marque **Wait for task to complete** (é o `.sync`); cole os *API Parameters* (A); em **Output** escolha **Discard result and keep original input**; em **Error handling** crie 1 *Retrier* e 1 *Catcher* (B) |
-| 2 | AWS Glue **GetTables** | `VerificarTabela` | cole os *API Parameters* (C); em **Output**, marque **Add original input to output using ResultPath** e use `$.verificacao` |
-| 3 | **Choice** (aba Flow) | `TemTabelaNova` | regra 1: variável `$.verificacao.TableList[0]`, operador **is present**, próximo `ConsultarAthena`; **Default rule** → `EsperarTabela` |
+| 1 | Athena **StartQueryExecution** | `TransformarAthena` | marque **Wait for task to complete** (é o `.sync`); em **Arguments**, cole (A); em **Error handling** crie 1 *Retrier* e 1 *Catcher* (B) |
+| 2 | AWS Glue **GetTables** | `VerificarTabela` | em **Arguments**, cole (C) |
+| 3 | **Choice** (aba Flow) | `TemTabelaNova` | regra 1: em **Condition**, cole `{% $count($states.input.TableList) > 0 %}` e escolha o próximo `ConsultarAthena`; **Default rule** → `EsperarTabela` |
 | 4 | **Wait** (aba Flow) | `EsperarTabela` | **Seconds** `5`; próximo: volte para `VerificarTabela` (isso cria o *loop*) |
-| 5 | Athena **StartQueryExecution** | `ConsultarAthena` | marque **Wait for task to complete**; cole os *API Parameters* (D); **Output** > **Add original input to output using ResultPath** `$.consulta` |
+| 5 | Athena **StartQueryExecution** | `ConsultarAthena` | marque **Wait for task to complete**; em **Arguments**, cole (D) |
 | 6 | **Succeed** (aba Flow) | `Sucesso` | fim do caminho feliz (depois de `ConsultarAthena`) |
-| 7 | Amazon SNS **Publish** | `NotificarFalha` | cole os *API Parameters* (E); próximo: `Falhou` |
+| 7 | Amazon SNS **Publish** | `NotificarFalha` | em **Arguments**, cole (E); próximo: `Falhou` |
 | 8 | **Fail** (aba Flow) | `Falhou` | **Error** `PipelineFalhou`, **Cause** `Veja o historico da execucao` |
 
-4. No topo, abra a aba **Config**: **State machine name** `lab08-pipeline-gols`;
+3. No topo, abra a aba **Config**: **State machine name** `lab08-pipeline-gols`;
    em **Permissions** escolha **Choose an existing role** > `StepFunctionsLabRole`
    (a que o passo 0 criou). Em **Additional configuration**, defina **Timeout**
    `300` segundos (se o `Wait` em *loop* nunca terminar, a execução não fica
    rodando para sempre). Clique em **Create**.
 
-**(A) API Parameters do `TransformarAthena`** (o CTAS: CSV vira Parquet; o
+**(A) Arguments do `TransformarAthena`** (o CTAS: CSV vira Parquet; o
 `IF NOT EXISTS` deixa o passo **idempotente**: rodar duas vezes não quebra):
 
 ```json
@@ -215,49 +218,45 @@ equivalente ao DAG do Airflow, só que visual.
   "QueryString": "CREATE TABLE IF NOT EXISTS lab08.premier_parquet WITH (format = 'PARQUET', parquet_compression = 'GZIP') AS SELECT date, hometeam, awayteam, CAST(fthg AS integer) AS fthg, CAST(ftag AS integer) AS ftag FROM lab08.premier_csv",
   "QueryExecutionContext": { "Database": "lab08" },
   "ResultConfiguration": {
-    "OutputLocation.$": "States.Format('s3://{}/athena-results/', $.bucket)"
+    "OutputLocation": "{% 's3://' & $states.context.Execution.Input.bucket & '/athena-results/' %}"
   }
 }
 ```
-
-> **Por que `OutputLocation.$`?** O `.$` no final do nome diz "o valor vem do
-> **input** da execução" (`$.bucket`), em vez de ficar escrito fixo. Assim o JSON
-> não tem o nome do *seu* bucket e pode ir para o Git.
 
 **(B) Error handling do `TransformarAthena`:**
 
 | | Campo | Valor |
 |---|---|---|
 | Retrier | Errors | `States.ALL` |
-| | Interval (s) / Max attempts / Backoff rate | `5` / `2` / `2.0` |
+| | Interval (s) / Max attempts / Backoff rate | `5` / `2` / `2` |
 | Catcher | Errors | `States.ALL` |
 | | Fallback state | `NotificarFalha` |
-| | ResultPath | `$.erro` |
+| | Output | `{% $states.errorOutput %}` (passa o erro para o e-mail) |
 
-**(C) API Parameters do `VerificarTabela`:**
+**(C) Arguments do `VerificarTabela`:**
 
 ```json
 { "DatabaseName": "lab08", "Expression": "premier_parquet" }
 ```
 
-**(D) API Parameters do `ConsultarAthena`:**
+**(D) Arguments do `ConsultarAthena`:**
 
 ```json
 {
   "QueryString": "SELECT hometeam, SUM(fthg) AS gols_casa FROM lab08.premier_parquet GROUP BY hometeam ORDER BY gols_casa DESC LIMIT 5",
   "QueryExecutionContext": { "Database": "lab08" },
   "ResultConfiguration": {
-    "OutputLocation.$": "States.Format('s3://{}/athena-results/', $.bucket)"
+    "OutputLocation": "{% 's3://' & $states.context.Execution.Input.bucket & '/athena-results/' %}"
   }
 }
 ```
 
-**(E) API Parameters do `NotificarFalha`:**
+**(E) Arguments do `NotificarFalha`:**
 
 ```json
 {
-  "TopicArn.$": "$.topicArn",
-  "Message.$": "States.Format('Pipeline de gols falhou: {}', $.erro.Error)"
+  "TopicArn": "{% $states.context.Execution.Input.topicArn %}",
+  "Message": "{% 'Pipeline de gols falhou: ' & $states.input.Error %}"
 }
 ```
 
@@ -265,6 +264,10 @@ equivalente ao DAG do Airflow, só que visual.
 `TransformarAthena` com uma seta pontilhada para `NotificarFalha`, o *loop*
 `EsperarTabela` voltando para `VerificarTabela`) e a state machine
 `lab08-pipeline-gols` aparece em **State machines**.
+
+> **Travou montando os blocos?** Na aba **Code** do Workflow Studio, apague tudo e
+> cole o JSON do bloco recolhido abaixo; volte para **Design** e o grafo aparece
+> pronto. Siga então a aba **Config** do item 3.
 
 <details>
 <summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
@@ -276,37 +279,38 @@ mesma sessão do passo 0:
 cat > pipeline.asl.json <<'JSON'
 {
   "Comment": "Lab 08 - pipeline de gols da Premier League (CSV -> Parquet -> consulta)",
+  "QueryLanguage": "JSONata",
   "StartAt": "TransformarAthena",
   "TimeoutSeconds": 300,
   "States": {
     "TransformarAthena": {
       "Type": "Task",
       "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
-      "Parameters": {
+      "Arguments": {
         "QueryString": "CREATE TABLE IF NOT EXISTS lab08.premier_parquet WITH (format = 'PARQUET', parquet_compression = 'GZIP') AS SELECT date, hometeam, awayteam, CAST(fthg AS integer) AS fthg, CAST(ftag AS integer) AS ftag FROM lab08.premier_csv",
         "QueryExecutionContext": { "Database": "lab08" },
-        "ResultConfiguration": { "OutputLocation.$": "States.Format('s3://{}/athena-results/', $.bucket)" }
+        "ResultConfiguration": {
+          "OutputLocation": "{% 's3://' & $states.context.Execution.Input.bucket & '/athena-results/' %}"
+        }
       },
-      "ResultPath": null,
       "Retry": [
-        { "ErrorEquals": ["States.ALL"], "MaxAttempts": 2, "BackoffRate": 2.0, "IntervalSeconds": 5 }
+        { "ErrorEquals": ["States.ALL"], "MaxAttempts": 2, "BackoffRate": 2, "IntervalSeconds": 5 }
       ],
       "Catch": [
-        { "ErrorEquals": ["States.ALL"], "ResultPath": "$.erro", "Next": "NotificarFalha" }
+        { "ErrorEquals": ["States.ALL"], "Output": "{% $states.errorOutput %}", "Next": "NotificarFalha" }
       ],
       "Next": "VerificarTabela"
     },
     "VerificarTabela": {
       "Type": "Task",
       "Resource": "arn:aws:states:::aws-sdk:glue:getTables",
-      "Parameters": { "DatabaseName": "lab08", "Expression": "premier_parquet" },
-      "ResultPath": "$.verificacao",
+      "Arguments": { "DatabaseName": "lab08", "Expression": "premier_parquet" },
       "Next": "TemTabelaNova"
     },
     "TemTabelaNova": {
       "Type": "Choice",
       "Choices": [
-        { "Variable": "$.verificacao.TableList[0]", "IsPresent": true, "Next": "ConsultarAthena" }
+        { "Condition": "{% $count($states.input.TableList) > 0 %}", "Next": "ConsultarAthena" }
       ],
       "Default": "EsperarTabela"
     },
@@ -318,21 +322,22 @@ cat > pipeline.asl.json <<'JSON'
     "ConsultarAthena": {
       "Type": "Task",
       "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
-      "Parameters": {
+      "Arguments": {
         "QueryString": "SELECT hometeam, SUM(fthg) AS gols_casa FROM lab08.premier_parquet GROUP BY hometeam ORDER BY gols_casa DESC LIMIT 5",
         "QueryExecutionContext": { "Database": "lab08" },
-        "ResultConfiguration": { "OutputLocation.$": "States.Format('s3://{}/athena-results/', $.bucket)" }
+        "ResultConfiguration": {
+          "OutputLocation": "{% 's3://' & $states.context.Execution.Input.bucket & '/athena-results/' %}"
+        }
       },
-      "ResultPath": "$.consulta",
       "Next": "Sucesso"
     },
     "Sucesso": { "Type": "Succeed" },
     "NotificarFalha": {
       "Type": "Task",
       "Resource": "arn:aws:states:::sns:publish",
-      "Parameters": {
-        "TopicArn.$": "$.topicArn",
-        "Message.$": "States.Format('Pipeline de gols falhou: {}', $.erro.Error)"
+      "Arguments": {
+        "TopicArn": "{% $states.context.Execution.Input.topicArn %}",
+        "Message": "{% 'Pipeline de gols falhou: ' & $states.input.Error %}"
       },
       "Next": "Falhou"
     },
@@ -365,11 +370,13 @@ estado mudar de cor em tempo real.
    no formato `{"bucket": "...", "topicArn": "..."}`. Clique em **Start execution**.
 3. Acompanhe a aba **Graph view**: cada estado fica azul (rodando) e depois verde.
 4. Quando terminar, clique no estado `ConsultarAthena` e veja **Output**:
-   `consulta.QueryExecution.Statistics.DataScannedInBytes` mostra quanto o
+   `QueryExecution.Statistics.DataScannedInBytes` mostra quanto o
    Athena escaneou no Parquet (algumas centenas de bytes).
 5. Para ver as linhas, abra o [Athena](https://console.aws.amazon.com/athena/) >
    **Query editor** > aba **Recent queries** e clique na última consulta
    (`SELECT hometeam, SUM(fthg) ...`).
+6. Clique em **Edit** e abra a aba **Code**: o desenho que você fez **é** este JSON
+   (ASL). Não precisa mudar nada; feche sem salvar.
 
 **Como saber que deu certo:** o **Status** da execução é **Succeeded**, todos os
 estados do caminho feliz estão verdes (`TransformarAthena`, `VerificarTabela`,
@@ -391,8 +398,9 @@ while [ "$(aws stepfunctions describe-execution --execution-arn "$EXEC_ARN" \
 aws stepfunctions describe-execution --execution-arn "$EXEC_ARN" \
   --query status --output text                    # SUCCEEDED
 
-# top 5 do ultimo SELECT
-QID=$(aws athena list-query-executions --max-items 1 --query 'QueryExecutionIds[0]' --output text)
+# top 5: o id da consulta vem na saida do ConsultarAthena (ultimo estado)
+QID=$(aws stepfunctions describe-execution --execution-arn "$EXEC_ARN" --query output --output text \
+  | python3 -c "import json,sys; print(json.load(sys.stdin)['QueryExecution']['QueryExecutionId'])")
 aws athena get-query-results --query-execution-id "$QID" \
   --query 'ResultSet.Rows[*].Data[*].VarCharValue' --output text
 ```
@@ -449,69 +457,6 @@ aws stepfunctions get-execution-history --execution-arn "$EXEC_ARN" \
 
 </details>
 
-## 4. Exportar o JSON e versionar no Git
-
-**Porquê:** o desenho que você fez **é** código. Exportar o ASL permite guardar a
-state machine no Git, ver **o que mudou** entre versões (*diff*) e implantar de
-novo em outra conta. Esse é o ganho de "visual primeiro, código depois".
-
-**No console:**
-
-1. Em `lab08-pipeline-gols`, clique em **Edit**. No Workflow Studio, abra a aba
-   **Code** (ou **Definition**) e copie todo o JSON. Se preferir, use
-   **Actions > Export** (os nomes mudam; procure por "Export" ou "Download JSON").
-2. No CloudShell, crie o arquivo e **cole** o JSON:
-
-   ```bash
-   cat > pipeline.asl.json
-   # cole o JSON, tecle Enter e depois Ctrl+D
-   ```
-
-3. Versione no Git e faça uma alteração sua (aumente as tentativas de `2` para `3`):
-
-   ```bash
-   git init -q && git config user.email "voce@exemplo.com" && git config user.name "Aluno"
-   git add pipeline.asl.json && git commit -qm "v1: pipeline de gols (Athena CTAS)"
-   sed -i.bak 's/"MaxAttempts": 2/"MaxAttempts": 3/' pipeline.asl.json
-rm -f pipeline.asl.json.bak   # o sed deixa uma copia de seguranca
-   git diff
-   ```
-
-4. **Implante** o JSON alterado: no console, **Edit** > aba **Code**, cole o novo
-   conteúdo e **Save**. Rode uma execução para confirmar que ainda dá **Succeeded**.
-
-**Como saber que deu certo:** o `git diff` mostra **uma linha** trocada
-(`"MaxAttempts": 2` para `3`). Isso é o que o Git passa a dar a você: a história
-do pipeline, linha a linha, em vez de "cliquei em não sei o quê". A execução
-seguinte continua em **Succeeded**.
-
-<details>
-<summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
-
-```bash
-aws stepfunctions describe-state-machine --state-machine-arn "$SM_ARN" \
-  --query definition --output text | python3 -m json.tool > pipeline.asl.json
-
-git init -q && git config user.email "voce@exemplo.com" && git config user.name "Aluno"
-git add pipeline.asl.json && git commit -qm "v1: pipeline de gols (Athena CTAS)"
-
-sed -i.bak 's/"MaxAttempts": 2/"MaxAttempts": 3/' pipeline.asl.json
-rm -f pipeline.asl.json.bak   # o sed deixa uma copia de seguranca
-git diff
-
-# implanta a nova versao e confirma
-aws stepfunctions update-state-machine --state-machine-arn "$SM_ARN" \
-  --definition file://pipeline.asl.json
-EXEC_ARN=$(aws stepfunctions start-execution --state-machine-arn "$SM_ARN" \
-  --input "{\"bucket\": \"$BUCKET\", \"topicArn\": \"$TOPIC_ARN\"}" \
-  --query executionArn --output text)
-while [ "$(aws stepfunctions describe-execution --execution-arn "$EXEC_ARN" \
-  --query status --output text)" = "RUNNING" ]; do sleep 2; done
-aws stepfunctions describe-execution --execution-arn "$EXEC_ARN" --query status --output text
-```
-
-</details>
-
 ## Desafio extra
 
 **Vale 1 ponto extra.** Troque o `TransformarAthena` (CTAS) por **Glue Job +
@@ -523,7 +468,7 @@ Glue Crawler** e **apresente na próxima aula**. O passo 0 já criou o job
 |---|---|---|---|---|
 | 1 | `TransformarGlue` | Task | roda o Glue Job e **espera** | recurso `arn:aws:states:::glue:startJobRun.sync`, `JobName` = `lab08-transforma-premier`, com o mesmo `Retry`/`Catch` |
 | 2 | `RodarCrawler` | Task | cataloga o Parquet do job | crie antes um Crawler (Lab 02) em `parquet-glue/`, database `lab08`; recurso `arn:aws:states:::aws-sdk:glue:startCrawler` |
-| 3 | `EsperarCrawler` | Wait + Task | espera o crawler terminar | o `startCrawler` **não** tem `.sync`: use `Wait` + `aws-sdk:glue:getCrawler` num *loop* até `READY` |
+| 3 | `EsperarCrawler` | Wait + Task | espera o crawler terminar | o `startCrawler` **não** tem `.sync`: use `Wait` + `aws-sdk:glue:getCrawler` num *loop*, com o `Choice` testando `{% $states.input.Crawler.State = 'READY' %}` |
 
 **Como saber que acertou:** a execução termina em **Succeeded** e a consulta final
 lê a tabela que o **Crawler** criou (não mais a do CTAS). Apresente o grafo e o

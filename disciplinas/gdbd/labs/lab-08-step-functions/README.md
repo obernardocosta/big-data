@@ -10,8 +10,8 @@ do **Apache Airflow** (DAG em Python). Na AWS, o equivalente serverless é o
 
 Neste lab você **liga as peças que já conhece**: desenha o pipeline visualmente
 no Workflow Studio, vê ele rodar, quebra de propósito para ver `Retry` e `Catch`
-funcionando, e depois **exporta o JSON** para versionar no Git. O desenho e o
-código são a mesma coisa.
+funcionando. Na aba **Code** você vê que o desenho **é** um JSON (ASL): o desenho
+e o código são a mesma coisa.
 
 ## O que você aprende aqui
 
@@ -20,7 +20,7 @@ código são a mesma coisa.
 - **Retry** (tentar de novo com *backoff*) e **Catch** (desviar para tratar o erro,
   aqui com e-mail via SNS).
 - Que o **Workflow Studio** (visual) e o **ASL** (JSON) são duas visões da mesma
-  coisa, e que o JSON é o que vai para o **Git**.
+  coisa.
 - Por que um pipeline precisa ser **idempotente** (rodar duas vezes sem estrago).
 
 ## Como este lab funciona
@@ -61,9 +61,9 @@ Faça a **Limpeza** ao final.
 
 ## Tempo estimado
 
-**45 minutos**: ~5 min de demo ao vivo do instrutor + ~40 min de prática
+**35 minutos**: ~5 min de demo ao vivo do instrutor + ~30 min de prática
 (passo 0 por script, ~3 min; desenho visual e execução, ~20 min; quebrar de
-propósito, ~5 min; exportar e versionar o JSON, ~10 min).
+propósito, ~5 min).
 
 ## Resultado esperado
 
@@ -71,14 +71,11 @@ propósito, ~5 min; exportar e versionar o JSON, ~10 min).
   verde) e devolve os 5 times que mais marcaram em casa.
 - Uma execução com **falha provocada** que passa por `Retry`, cai no `Catch` e
   **manda um e-mail** pelo SNS.
-- O arquivo **`pipeline.asl.json`** exportado e versionado no Git, com um *diff*
-  mostrando uma alteração sua.
 
 ## Ponto de parada seguro
 
 Se o tempo acabar, pare **depois do passo 2** (a state machine rodou até
-`Succeed`). Os passos 3 (falha provocada) e 4 (exportar o JSON) viram
-demonstração do instrutor. Faça a **Limpeza** antes de sair.
+`Succeed`). O passo 3 (falha provocada) vira demonstração do instrutor. Faça a **Limpeza** antes de sair.
 
 ## Desafio extra (1 ponto extra)
 
@@ -131,4 +128,4 @@ Que **orquestração é sobre dependências e falhas**, não só "rodar na ordem
 `Retry` e o `Catch` tornam o tratamento de erro **declarativo**, sem escrever
 código de cola. Prova também a ponte com o mundo open source: o que no Airflow é
 um DAG em Python, aqui é uma **máquina de estados** que você **desenha** e
-**versiona como código**. Mesmo problema, dois modelos.
+que, por baixo, **é código** (JSON). Mesmo problema, dois modelos.

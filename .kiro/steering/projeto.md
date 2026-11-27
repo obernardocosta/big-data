@@ -84,10 +84,12 @@ _fonte/     -> PDFs originais exportados dos Slides (referência, fora do build)
   (itens 11–12 do checklist e "Vídeos" em `didatica.md`).
 - **2026-11**: Aula 4 (GDBD) ganhou o **Lab 08 — Step Functions** (no lugar da
   atividade "no papel"): script de preparação, desenho visual no Workflow Studio,
-  falha provocada (Retry/Catch + SNS) e exportação do ASL para o Git. Transforma
+  falha provocada (Retry/Catch + SNS). Transforma
   com **CTAS no Athena** (barato e independente de Glue); desafio extra (1 ponto
   extra, apresentado na aula seguinte): trocar por Glue Job + Crawler. Testado de
-  verdade numa conta AWS (ver "Teste real" em `labs.md`).
+  verdade numa conta AWS (ver "Teste real" em `labs.md`). Em seguida o lab
+  passou para **JSONata** (padrão do Workflow Studio) e a etapa "exportar o ASL e
+  versionar no Git" saiu (pouco ganho, poluía o lab).
 
 ## Boas práticas de Git (várias sessões ao mesmo tempo)
 

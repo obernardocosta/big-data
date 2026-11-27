@@ -69,6 +69,9 @@ nada ficou. Lições do Lab 08:
   `Retry`/`Catch` use um erro que falha **na hora** (bucket de resultados inexistente).
 - `CREATE TABLE IF NOT EXISTS ... AS SELECT` torna o passo idempotente, mas não
   refaz a tabela: para forçar, `DROP TABLE` antes.
+- O Workflow Studio cria state machines novas em **JSONata** (campo `Arguments`,
+  expressões `{% %}`) e nem sempre deixa trocar para JSONPath. Lab de Step
+  Functions usa **JSONata**; nada de `Parameters`/`ResultPath`/`.$`.
 
 ## Pré-requisitos sempre explícitos
 

@@ -31,19 +31,23 @@ com o passo, o erro e um print.
 - Confirme que, na aba **Config** do Workflow Studio, a role escolhida é a
   `StepFunctionsLabRole`, e não uma role nova gerada automaticamente.
 
-## O bloco do Athena não tem o campo "API Parameters" (aparece "Arguments")
+## O bloco não tem o campo "Arguments" (aparece "API Parameters")
 
-- O Workflow Studio está em **JSONata**, e o lab usa **JSONPath** (`API
-  Parameters`, `ResultPath`, `.$`). Em JSONata o campo se chama **Arguments** e a
-  sintaxe é outra, então colar os parâmetros do lab ali não funciona.
-- **Solução que não depende de achar a opção no menu:** abra a aba **Code** do
-  Studio, apague tudo e cole o JSON completo do bloco recolhido do passo 1 (ele
-  não tem `QueryLanguage`, portanto é JSONPath). Volte para **Design**: os blocos
-  agora mostram **API Parameters**. Se preferir, use o script do passo 1 e abra a
-  state machine criada para só **ver o grafo**.
+- A state machine está em **JSONPath** (o modo antigo), e o lab usa **JSONata**
+  (`Arguments` e expressões `{% ... %}`). Isso acontece se você abriu uma state
+  machine antiga ou colou um JSON sem `"QueryLanguage": "JSONata"`.
+- **Solução:** na aba **Code**, apague tudo e cole o JSON do bloco recolhido do
+  passo 1 (ele começa com `"QueryLanguage": "JSONata"`). Volte para **Design**: os
+  blocos passam a mostrar **Arguments**.
 - Confira também que o bloco é **Athena StartQueryExecution** (aba **Actions**),
-  e não um bloco genérico: o painel só mostra os parâmetros da API depois de
-  escolher a ação.
+  e não um bloco genérico: o painel só mostra os campos da API depois de escolher
+  a ação.
+
+## "The value for the field ... must be a valid JSONata expression" ao salvar
+
+- Toda expressão precisa começar com `{%` e terminar com `%}`, **sem espaço** antes
+  ou depois e com as aspas simples do texto dentro (`'s3://'`). Copie os blocos
+  (A) a (E) do passo a passo de novo em vez de digitar.
 
 ## `TransformarAthena` falha com "Unable to verify/create output bucket"
 
@@ -61,12 +65,12 @@ com o passo, o erro e um print.
   (~20 s no total). Por isso o passo 3 usa o bucket errado.
 - Se um SQL errado prender a execução, **Stop execution** e corrija o texto.
 
-## `States.Runtime`: "Invalid path '$.verificacao.TableList[0]'"
+## `TemTabelaNova` sempre vai para `EsperarTabela` (ou dá erro na Condition)
 
-- O `VerificarTabela` precisa guardar o resultado em `$.verificacao`. No Workflow
-  Studio, aba **Output** do estado: marque **Add original input to output using
-  ResultPath** e escreva `$.verificacao`. Sem isso o `Choice` não acha o campo.
-- O mesmo vale para `$.consulta` no `ConsultarAthena` e `$.erro` no *Catcher*.
+- A **Condition** do `Choice` lê a saída do `VerificarTabela`:
+  `{% $count($states.input.TableList) > 0 %}`. Confira que o `VerificarTabela`
+  **não** tem nada no campo **Output** (deixe o padrão, que passa o resultado do
+  Glue adiante) e que a `Expression` dele é `premier_parquet`.
 
 ## A execução termina em `TimedOut` ou o grafo fica preso em `EsperarTabela`
 
@@ -113,7 +117,6 @@ com o passo, o erro e um print.
 
 ## O Workflow Studio está diferente do roteiro
 
-- A AWS muda nomes de aba e de botão (por exemplo **Code** × **Definition**,
-  **Export** × **Download JSON**). Procure pelo **objetivo** do passo. Sempre dá
+- A AWS muda nomes de aba e de botão (por exemplo **Code** × **Definition**). Procure pelo **objetivo** do passo. Sempre dá
   para criar a state machine pelo script recolhido do passo 1 e voltar ao
   console para **ver o grafo**.

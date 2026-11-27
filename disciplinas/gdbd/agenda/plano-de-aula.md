@@ -122,7 +122,7 @@ atividade anterior, enquanto os alunos chegam.
 |---|---|---|---|
 | 2 | Sem. 1 · quinta 18h30–22h | Athena/Presto + particionamento | 03 (50 min), 04 (50 min) |
 | 3 | Sem. 1 · **sábado 8–13h** | Processamento — Glue Job / Spark serverless | 05 (50 min, custo) |
-| 4 | Sem. 2 · terça 18h30–22h | Orquestração — Airflow → MWAA / Step Functions | 08 (45 min, centavos; desafio extra com Glue vale 1 ponto) |
+| 4 | Sem. 2 · terça 18h30–22h | Orquestração — Airflow → MWAA / Step Functions | 08 (35 min, centavos; desafio extra com Glue vale 1 ponto) |
 | 5 | Sem. 2 · quinta 18h30–22h | Amazon EMR — Hadoop/Spark gerenciado | 06 (65 min, custo ~US$ 1) |
 | 6 | Sem. 2 · **sábado 8–13h** | Data Lake — amarrando tudo (3 camadas) | 07 (65 min, lab final) |
 

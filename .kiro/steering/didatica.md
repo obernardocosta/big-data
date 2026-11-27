@@ -107,8 +107,8 @@ linha em branco dentro dos `<div>`). O primeiro avisa, à direita, "na próxima 
 
 Nada de atividade "no papel": todo desafio em sala é um **lab que roda** (e tem
 pasta em `labs/`). Prefira **visual primeiro, código depois** quando o serviço
-permitir (ex.: Workflow Studio do Step Functions, depois exportar o JSON e
-versionar no Git). Desafio extra vale **1 ponto extra** apresentado na aula seguinte,
+permitir (ex.: Workflow Studio do Step Functions). Etapa que não ensina o
+conceito da aula (ex.: versionar o JSON no Git no Lab 08) fica de fora: polui o lab. Desafio extra vale **1 ponto extra** apresentado na aula seguinte,
 dito de forma explícita no slide e no README do lab.
 
 ## Separação visual dos slides

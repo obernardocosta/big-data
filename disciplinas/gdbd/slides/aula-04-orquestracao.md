@@ -68,8 +68,8 @@ Ao final, você será capaz de:
 | 1:25–1:40 | **Intervalo** |
 | 1:40–2:10 | Step Functions: máquina de estados e **ASL** |
 | 2:10–2:35 | Tipos de estado + **Retry/Catch** + Standard × Express |
-| 2:35–3:20 | **Lab 08** — desenhar, quebrar e versionar a state machine (5 min de demo + 40 de prática) |
-| 3:20–3:30 | MWAA × Step Functions, fechamento |
+| 2:35–3:10 | **Lab 08** — desenhar e quebrar a state machine (5 min de demo + 30 de prática) |
+| 3:10–3:30 | MWAA × Step Functions, fechamento e dúvidas |
 
 ---
 
@@ -316,7 +316,7 @@ layout: section
 
 # Prática
 
-Lab 08 — Step Functions: desenhar, quebrar e versionar o pipeline
+Lab 08 — Step Functions: desenhar e quebrar o pipeline
 
 ---
 routeAlias: lab-8
@@ -330,12 +330,12 @@ machine** dispara tudo na ordem certa e **trata a falha**:
 - **Desenhar** o pipeline no Workflow Studio: CTAS no Athena → checar o catálogo →
   top 5 de gols em casa.
 - **Quebrar de propósito** e ver o `Retry` e o `Catch` mandarem um e-mail via SNS.
-- **Exportar o JSON (ASL)** e versioná-lo no Git.
+- Ver na aba **Code** que o desenho **é** um JSON (ASL).
 
-**Resultado esperado:** execução `Succeeded` com o grafo verde, uma execução
-`Failed` com e-mail, e o `pipeline.asl.json` com um *diff* seu.
+**Resultado esperado:** execução `Succeeded` com o grafo verde e uma execução
+`Failed` com e-mail.
 
-**Tempo:** 45 min (5 min de demo + 40 min de prática). Um script prepara bucket,
+**Tempo:** 35 min (5 min de demo + 30 min de prática). Um script prepara bucket,
 dados, tabela, role e tópico SNS: aqui você só **liga as peças**.
 
 Instruções versionadas: [`labs/lab-08-step-functions/`](https://github.com/obernardocosta/big-data/tree/main/disciplinas/gdbd/labs/lab-08-step-functions) · achou um problema? [abra uma issue](https://github.com/obernardocosta/big-data/issues/new?template=problema-no-lab.yml&title=%5BGDBD+Lab+08%5D+&labels=lab)
@@ -345,8 +345,8 @@ Serviços: [Step Functions](https://aws.amazon.com/step-functions/) · [Workflow
 <!--
 Ligue ao conceito: DAG do Airflow = máquina de estados do Step Functions.
 Instrutor: rode o dry-run.sh do Lab 08 ANTES da aula (ver agenda).
-Nota de tempo: o lab usa os 45 min do bloco 2:35–3:20 do roteiro. Ponto de
-parada seguro: depois do passo 2 (execução Succeeded); passos 3 e 4 viram demo.
+Nota de tempo: o lab usa os 35 min do bloco 2:35–3:10 do roteiro. Ponto de
+parada seguro: depois do passo 2 (execução Succeeded); o passo 3 vira demo.
 -->
 
 ---
@@ -409,7 +409,6 @@ flowchart TB
 |---|---|---|
 | 1 | State machine `lab08-pipeline-gols` desenhada no Workflow Studio e executada | execução **Succeeded**, grafo verde, top 5 com Manchester City FC 43 e Liverpool FC 42 |
 | 2 | Uma execução **com falha provocada** (bucket inexistente no input) | 3 eventos `TaskFailed` (1 + 2 retentativas), estado `Falhou` e **e-mail do SNS** na caixa |
-| 3 | `pipeline.asl.json` exportado e versionado no Git | `git diff` mostra a linha `MaxAttempts` de 2 para 3, e a execução seguinte continua **Succeeded** |
 
 **Desafio extra (1 ponto extra):** troque o `TransformarAthena` (CTAS) por
 **Glue Job + Glue Crawler** (`startJobRun.sync`, `startCrawler`, `Wait` +
@@ -421,37 +420,38 @@ Gabarito (ASL completo, o mesmo do script recolhido do passo 1 do lab):
 
 {
   "Comment": "Lab 08 - pipeline de gols da Premier League (CSV -> Parquet -> consulta)",
+  "QueryLanguage": "JSONata",
   "StartAt": "TransformarAthena",
   "TimeoutSeconds": 300,
   "States": {
     "TransformarAthena": {
       "Type": "Task",
       "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
-      "Parameters": {
+      "Arguments": {
         "QueryString": "CREATE TABLE IF NOT EXISTS lab08.premier_parquet WITH (format = 'PARQUET', parquet_compression = 'GZIP') AS SELECT date, hometeam, awayteam, CAST(fthg AS integer) AS fthg, CAST(ftag AS integer) AS ftag FROM lab08.premier_csv",
         "QueryExecutionContext": { "Database": "lab08" },
-        "ResultConfiguration": { "OutputLocation.$": "States.Format('s3://{}/athena-results/', $.bucket)" }
+        "ResultConfiguration": {
+          "OutputLocation": "{% 's3://' & $states.context.Execution.Input.bucket & '/athena-results/' %}"
+        }
       },
-      "ResultPath": null,
       "Retry": [
-        { "ErrorEquals": ["States.ALL"], "MaxAttempts": 2, "BackoffRate": 2.0, "IntervalSeconds": 5 }
+        { "ErrorEquals": ["States.ALL"], "MaxAttempts": 2, "BackoffRate": 2, "IntervalSeconds": 5 }
       ],
       "Catch": [
-        { "ErrorEquals": ["States.ALL"], "ResultPath": "$.erro", "Next": "NotificarFalha" }
+        { "ErrorEquals": ["States.ALL"], "Output": "{% $states.errorOutput %}", "Next": "NotificarFalha" }
       ],
       "Next": "VerificarTabela"
     },
     "VerificarTabela": {
       "Type": "Task",
       "Resource": "arn:aws:states:::aws-sdk:glue:getTables",
-      "Parameters": { "DatabaseName": "lab08", "Expression": "premier_parquet" },
-      "ResultPath": "$.verificacao",
+      "Arguments": { "DatabaseName": "lab08", "Expression": "premier_parquet" },
       "Next": "TemTabelaNova"
     },
     "TemTabelaNova": {
       "Type": "Choice",
       "Choices": [
-        { "Variable": "$.verificacao.TableList[0]", "IsPresent": true, "Next": "ConsultarAthena" }
+        { "Condition": "{% $count($states.input.TableList) > 0 %}", "Next": "ConsultarAthena" }
       ],
       "Default": "EsperarTabela"
     },
@@ -463,21 +463,22 @@ Gabarito (ASL completo, o mesmo do script recolhido do passo 1 do lab):
     "ConsultarAthena": {
       "Type": "Task",
       "Resource": "arn:aws:states:::athena:startQueryExecution.sync",
-      "Parameters": {
+      "Arguments": {
         "QueryString": "SELECT hometeam, SUM(fthg) AS gols_casa FROM lab08.premier_parquet GROUP BY hometeam ORDER BY gols_casa DESC LIMIT 5",
         "QueryExecutionContext": { "Database": "lab08" },
-        "ResultConfiguration": { "OutputLocation.$": "States.Format('s3://{}/athena-results/', $.bucket)" }
+        "ResultConfiguration": {
+          "OutputLocation": "{% 's3://' & $states.context.Execution.Input.bucket & '/athena-results/' %}"
+        }
       },
-      "ResultPath": "$.consulta",
       "Next": "Sucesso"
     },
     "Sucesso": { "Type": "Succeed" },
     "NotificarFalha": {
       "Type": "Task",
       "Resource": "arn:aws:states:::sns:publish",
-      "Parameters": {
-        "TopicArn.$": "$.topicArn",
-        "Message.$": "States.Format('Pipeline de gols falhou: {}', $.erro.Error)"
+      "Arguments": {
+        "TopicArn": "{% $states.context.Execution.Input.topicArn %}",
+        "Message": "{% 'Pipeline de gols falhou: ' & $states.input.Error %}"
       },
       "Next": "Falhou"
     },
@@ -485,10 +486,11 @@ Gabarito (ASL completo, o mesmo do script recolhido do passo 1 do lab):
   }
 }
 
-Pontos para discutir: .sync (espera o Athena terminar), ResultPath (null no
-Transformar mantém o input; $.verificacao e $.consulta guardam resultados),
-TimeoutSeconds protegendo o loop Wait, IF NOT EXISTS = idempotência (liga ao
-at-least-once do Express). A falha com bucket errado é imediata (~20 s); um erro
+Pontos para discutir: .sync (espera o Athena terminar), JSONata (Arguments com
+{% %}; $states.context.Execution.Input lê o input da execução, então o JSON não
+tem o nome do bucket), Catch com Output = $states.errorOutput (o e-mail recebe o
+erro), TimeoutSeconds protegendo o loop Wait, IF NOT EXISTS = idempotência (liga
+ao at-least-once do Express). A falha com bucket errado é imediata (~20 s); um erro
 de SQL leva ~1 min por tentativa (o .sync confere o estado a cada ~1 min).
 Desafio extra validado: startJobRun.sync + startCrawler + Wait/getCrawler
 (READY) termina em Succeeded em ~4,5 min; o startCrawler não tem .sync.
@@ -504,14 +506,14 @@ Desafio extra validado: startJobRun.sync + startCrawler + Wait/getCrawler
    com a role e o input da execução. Confirmar a assinatura do SNS no e-mail.
 2. **Step Functions > Create state machine > Blank > Standard:** arrastar o estado
    `TransformarAthena`, marcar **Wait for task to complete** (`.sync`) e colar os
-   *API Parameters* (o CTAS).
+   **Arguments** (o CTAS, em JSONata).
 3. **Error handling:** *Retrier* (2 tentativas, *backoff* 2.0) e *Catcher* para
    `NotificarFalha`; ligar os demais estados, inclusive o *loop* do `Wait`.
 4. **Config:** nome `lab08-pipeline-gols`, role `StepFunctionsLabRole`, **Create**.
 5. **Start execution** com o input do passo 0 e acompanhar a **Graph view** até
    **Succeeded**; abrir o Athena e ver o top 5.
 6. **Start execution** com um bucket inexistente: ver o `Retry` e o `Catch`, e o
-   **e-mail**. Depois **Edit > Code**, copiar o JSON e mostrar no Git.
+   **e-mail**. Abrir **Edit > Code** e mostrar que o desenho é o JSON (ASL).
 
 Depois da demo, **você repete no console** seguindo o [passo a passo do Lab 08](https://github.com/obernardocosta/big-data/blob/main/disciplinas/gdbd/labs/lab-08-step-functions/passo-a-passo.md). Cada passo tem um script **AWS CLI** recolhido, para quem travar ou quiser acelerar.
 
