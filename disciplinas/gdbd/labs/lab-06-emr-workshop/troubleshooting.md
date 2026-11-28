@@ -62,3 +62,21 @@ Se, mesmo com a preparação, o cluster não subir no horário da aula:
 
 O objetivo pedagógico (desacoplar computação de storage, cluster efêmero) é
 alcançado mesmo sem subir o cluster ao vivo. Essa é a lição da preparação prévia.
+
+## A tela de criação do cluster está diferente do roteiro
+
+- **Segurança em dois blocos:** o console separa **Security configuration and EC2
+  key pair** (chave SSH) de **Identity and Access Management (IAM) roles**
+  (`EMR_DefaultRole` e `EMR_EC2_DefaultRole`). É só onde fica cada campo; os
+  valores são os mesmos do passo 3.
+- **Releases `emr-spark-8.x`:** é a nova linha
+  [AWS runtime for Apache Spark](https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-release-spark_8x.html)
+  (Spark 4, sem Hadoop/Hive/Presto como aplicações). A linha `emr-7.x` continua
+  disponível: escolha `emr-7.1.0`, a testada neste lab.
+
+## O step terminou, mas o cluster do passo 3 continua em "Waiting"
+
+- Em **Termination option** ficou a opção padrão, **Terminate cluster after idle
+  time** (1 h), em vez de **Terminate cluster after last step ends**. O cluster
+  só desligaria 1 h depois, cobrando. **Encerre agora** (cluster > **Terminate**)
+  e, na próxima vez, escolha só *after last step ends* (o passo 3 tem a tabela).

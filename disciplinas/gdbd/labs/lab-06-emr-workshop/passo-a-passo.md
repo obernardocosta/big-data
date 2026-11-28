@@ -125,13 +125,26 @@ instâncias pequenas para manter perto de US$ 1.
 2. **Name:** `lab06-emr-transient`.
 3. **Amazon EMR release:** `emr-7.1.0`. Em **Application bundle**, escolha
    **Spark** (ou **Custom** e marque apenas Spark).
+   > Desde 2026 a lista de releases tem **duas linhas**: `emr-7.x` (Hadoop, Hive,
+   > Spark, Presto…) e `emr-spark-8.x`, o
+   > [AWS runtime for Apache Spark](https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-release-spark_8x.html)
+   > (só Spark 4 e afins). **Escolha `emr-7.1.0`**: é a testada neste lab. A
+   > linha `emr-7.x` continua disponível; o EMR não passou a aceitar só Spark.
 4. **Cluster configuration** (instance groups): **Primary** com 1 × `m5.xlarge` e
    **Core** com 1 × `m5.xlarge` (2 instâncias no total). **Remova** o grupo
    **Task**, se houver.
-5. **Cluster termination:** marque a opção de **terminar o cluster após o último
-   step** (*Terminate cluster after last step completes*, ou
-   **Automatically terminate cluster after last step is completed**). Isso é o que
-   o torna *transient*.
+5. **Cluster termination and node replacement** > **Termination option**: as
+   opções são excludentes, escolha **só uma**. Selecione **Terminate cluster after
+   last step ends** (em algumas versões, *Terminate cluster after last step
+   completes*). Isso é o que torna o cluster *transient*.
+
+   | Opção na tela | Neste cluster (passo 3) |
+   |---|---|
+   | Manually terminate cluster | **não** |
+   | **Terminate cluster after last step ends** | **SIM, esta** |
+   | Terminate cluster after idle time (vem **marcada por padrão**, com 1 h) | **não**: com ela o cluster fica ligado (e cobrando) até 1 h depois do step |
+
+   > Só o cluster interativo do passo 5b usa *idle time*. Aqui, não.
 6. **Cluster logs:** marque **Publish cluster-specific logs to Amazon S3** e
    informe `s3://SEU-BUCKET/logs/` (troque `SEU-BUCKET` pelo valor de `$BUCKET`).
 7. **Steps** (adicionar o ETL): clique em **Add step** e preencha:
@@ -139,9 +152,15 @@ instâncias pequenas para manter perto de US$ 1.
    - **Application location:** `s3://SEU-BUCKET/scripts/etl.py`
    - **Arguments:** `s3://SEU-BUCKET/raw/ s3://SEU-BUCKET/parquet/`
    - **Action if step fails:** `Continue`
-8. **Security configuration and permissions:** deixe **EC2 key pair** vazio (o SSH
-   é opcional; veja a nota abaixo), **Service role** `EMR_DefaultRole` e
-   **Instance profile** `EMR_EC2_DefaultRole`.
+8. **Segurança e permissões** (o console mostra **dois blocos**; os nomes podem
+   variar um pouco):
+   - **Security configuration and EC2 key pair:** deixe **Security
+     configuration** e **Amazon EC2 key pair** vazios (o SSH é opcional; veja a
+     nota abaixo).
+   - **Identity and Access Management (IAM) roles:** em **Amazon EMR service
+     role**, escolha **Choose an existing service role** > `EMR_DefaultRole`; em
+     **EC2 instance profile for Amazon EMR**, escolha **Choose an existing instance
+     profile** > `EMR_EC2_DefaultRole`. (As duas roles foram criadas no passo 2.)
 9. Clique em **Create cluster**.
 
 > **Quer SSH no master?** Escolha em **EC2 key pair** uma chave que **exista** em
@@ -151,7 +170,8 @@ instâncias pequenas para manter perto de US$ 1.
 
 **Como saber que deu certo:** a página do cluster mostra o status **Starting** e,
 depois de alguns minutos, **Running** e **Terminating/Terminated** (ao fim do step).
-Anote o **Cluster ID** (`j-...`).
+Anote o **Cluster ID** (`j-...`). **Se o step terminou e o cluster ficou em
+Waiting**, a opção errada foi marcada (idle time): encerre já em **Terminate**.
 
 <details>
 <summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
@@ -281,17 +301,19 @@ steps: fica de pé (*long running*) para você entrar nele.
 **No console:**
 
 1. No [Amazon EMR](https://console.aws.amazon.com/emr/), clique em **Create cluster**.
-2. **Name:** `lab06-emr-interativo` · **Release:** `emr-7.1.0` · **Application
-   bundle:** Spark.
+2. **Name:** `lab06-emr-interativo` · **Release:** `emr-7.1.0` (não a linha
+   `emr-spark-8.x`) · **Application bundle:** Spark.
 3. **Cluster configuration:** **Primary** 1 × `m5.xlarge` e **Core** 1 × `m5.xlarge`;
    remova o grupo **Task**.
-4. **Cluster termination:** escolha o encerramento automático por **ociosidade**
-   (*Terminate cluster after idle time*, ou **Use automatic termination**) com
-   **1 hora** (3600 s). **Não** marque terminar após o último step.
+4. **Cluster termination and node replacement** > **Termination option**: agora
+   **sim**, escolha **Terminate cluster after idle time** com **1 hora** (o padrão).
+   **Não** escolha *after last step ends*: este cluster não tem steps e encerraria
+   logo ao subir.
 5. **Cluster logs:** `s3://SEU-BUCKET/logs/`.
-6. **Security configuration and permissions:** em **EC2 key pair**, selecione a
-   chave do passo 5b.1; service role e instance profile padrão
-   (`EMR_DefaultRole` / `EMR_EC2_DefaultRole`).
+6. **Segurança e permissões** (dois blocos): em **Security configuration and EC2
+   key pair**, selecione em **Amazon EC2 key pair** a chave do passo 5b.1; em
+   **Identity and Access Management (IAM) roles**, as mesmas roles do passo 3
+   (`EMR_DefaultRole` e `EMR_EC2_DefaultRole`, via **Choose an existing…**).
 7. Clique em **Create cluster** e espere o status **Waiting** (~5 min, "Cluster
    ready to run steps").
 

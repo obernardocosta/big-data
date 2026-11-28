@@ -88,6 +88,14 @@ Toda referência interna vira link (`[**(A)** ↓](#a-...)` apontando para um
 `<a id="a-..."></a>` antes do bloco), cada bloco termina com
 `[↑ voltar para a tabela](#...)`, e os blocos ficam **logo depois** da tabela.
 
+## Opção excludente no console: diga qual marcar e qual vem por padrão
+
+Quando a tela tem opções excludentes (ex.: **Termination option** do EMR), liste
+**todas** numa tabela com "sim/não" e avise qual vem **marcada por padrão**. No
+Lab 06 os alunos deixaram o padrão (*idle time*, 1 h) e o cluster transient não
+desligou. Diga também como perceber o erro depois (ex.: ficou em Waiting →
+Terminate).
+
 ## Pré-requisitos sempre explícitos
 
 O README do lab lista, no topo: conta/perfil AWS, região, tipo de usuário,
