@@ -246,10 +246,10 @@ demonstrar).
 **O que o instrutor vai fazer, passo a passo, no console:**
 
 1. **S3:** mostrar o bucket já preparado com `raw/premier.csv` e `scripts/etl.py`.
-2. **EMR > Create cluster:** nomear `lab06-emr-transient`, release `emr-7.1.0` (não a nova linha `emr-spark-8.x`), aplicação **Spark**.
-3. **Instance groups:** 1 × Primary + 1 × Core, ambos `m5.xlarge` (sem Task), e explicar os papéis Master/Core/Task.
-4. **Termination option:** escolher **só** *Terminate cluster after last step ends* (transient; a opção *idle time* vem marcada por padrão e **não** serve aqui) e apontar os logs para `s3://BUCKET/logs/`.
-5. **Add step:** tipo **Spark application**, `etl.py` com entrada `raw/` e saída `parquet/`.
+2. **EMR > Create cluster:** nomear `lab06-emr-transient`; trocar a release padrão `emr-spark-8.0.0` por `emr-7.1.0`, bundle **Spark**.
+3. **Instance groups:** Primary e Core de `r9g.xlarge` para `m5.xlarge` e **remover o Task - 1**; explicar os papéis Master/Core/Task.
+4. **Steps > Add:** tipo **Spark application**, `etl.py` com entrada `raw/` e saída `parquet/`.
+5. **Termination option:** **só** *after the last step ends* (a de *idle time* vem marcada por padrão e não serve aqui); logs em `s3://BUCKET/logs/`; roles em **IAM roles**.
 6. **Create cluster** e acompanhar `Starting` → `Running` → `Terminated` na aba **Steps** (explicar S3 vs EBS enquanto sobe).
 7. **S3:** abrir `parquet/` e ver o resultado do ETL.
 

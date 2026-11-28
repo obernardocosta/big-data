@@ -145,6 +145,10 @@ Todo `passo-a-passo.md` segue este formato (piloto: GDBD Lab 01):
    para abrir issue (template `problema-no-lab.yml`, label `lab`).
 5. As instruções de console vêm da documentação oficial da AWS e **precisam ser
    revisadas pelo instrutor no console** antes da aula (nomes de menu mudam).
+   Melhor fonte: **PDF/print da tela real** (ex.: "Imprimir > Salvar como PDF" da
+   página do console). No Lab 06 (2026-11) o print mostrou padrões que a doc não
+   tinha: release `emr-spark-8.0.0`, `r9g.xlarge` e um grupo Task já incluso.
+   Escreva "o console já vem com X; troque para Y", não só o valor final.
 
 ## Regras adicionais do formato (decididas pelo instrutor)
 
