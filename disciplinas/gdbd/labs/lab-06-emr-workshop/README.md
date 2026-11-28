@@ -16,7 +16,7 @@ prática: o cluster processa, os dados ficam no S3.
 
 - Diferença entre cluster **transient** e **long running** e quando usar cada um.
 - Papéis de **Master / Core / Task Node** e por que Task Node combina com Spot.
-- **EMRFS**: por que manter os dados no S3 e o cluster efêmero.
+- **Dados no S3, cluster efêmero** (conector S3A no EMR Spark 8.x; EMRFS no 7.x): por que desacoplar storage e computação.
 - Boas práticas de particionamento, formato e escala vistas em aula.
 
 ## Como este lab funciona

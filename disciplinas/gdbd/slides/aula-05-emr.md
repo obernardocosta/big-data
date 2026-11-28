@@ -77,7 +77,8 @@ Janela noturna + lab com custo: **gestão de tempo é crítica** aqui.
 **Elastic MapReduce** — cluster **Hadoop gerenciado** pela AWS.
 
 - Roda Spark, Hive, Presto e outros frameworks de Big Data.
-- Pode usar o **Amazon S3** como armazenamento de longa duração (via EMRFS):
+- Pode usar o **Amazon S3** como armazenamento de longa duração (via EMRFS no
+  EMR 7.x; via conector S3A no EMR Spark 8.x, o que usamos no lab):
   mais lento, mas permite **encerrar o cluster sem perder os dados**.
 - Usa **Amazon EBS** (SSD) para o trabalho local: mais rápido, menor latência.
 
@@ -85,7 +86,7 @@ Janela noturna + lab com custo: **gestão de tempo é crítica** aqui.
 
 ## Amazon S3 vs Amazon EBS no EMR
 
-| | Amazon S3 (EMRFS) | Amazon EBS |
+| | Amazon S3 (EMRFS / S3A) | Amazon EBS |
 |---|---|---|
 | Papel | Armazenamento persistente | Disco de trabalho do cluster |
 | Velocidade | Mais lento | Mais rápido, baixa latência |
@@ -163,9 +164,9 @@ layout: section
 
 ---
 
-## S3 para dados persistentes (EMRFS)
+## S3 para dados persistentes (EMRFS / S3A)
 
-- **EMRFS** deixa os frameworks (Spark, Hive, Presto) lerem/gravarem direto no S3.
+- **EMRFS** (EMR 7.x) e **S3A** (EMR Spark 8.x) deixam os frameworks lerem/gravarem direto no S3.
 - **Desacopla computação e storage** → mais escalável, habilita clusters
   **transientes**.
 - Vantagens do S3: **11 noves** de durabilidade, baixo custo, replicação.
@@ -246,7 +247,7 @@ demonstrar).
 **O que o instrutor vai fazer, passo a passo, no console:**
 
 1. **S3:** mostrar o bucket já preparado com `raw/premier.csv` e `scripts/etl.py`.
-2. **EMR > Create cluster:** nomear `lab06-emr-transient`; trocar a release padrão `emr-spark-8.0.0` por `emr-7.1.0`, bundle **Spark**.
+2. **EMR > Create cluster:** nomear `lab06-emr-transient`, release `emr-spark-8.0.0` (o padrão, Spark 4), bundle **Spark**.
 3. **Instance groups:** Primary e Core de `r9g.xlarge` para `m5.xlarge` e **remover o Task - 1**; explicar os papéis Master/Core/Task.
 4. **Steps > Add:** tipo **Spark application**, `etl.py` com entrada `raw/` e saída `parquet/`.
 5. **Termination option:** **só** *after the last step ends* (a de *idle time* vem marcada por padrão e não serve aqui); logs em `s3://BUCKET/logs/`; roles em **IAM roles**.

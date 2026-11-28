@@ -90,6 +90,11 @@ _fonte/     -> PDFs originais exportados dos Slides (referência, fora do build)
   verdade numa conta AWS (ver "Teste real" em `labs.md`). Em seguida o lab
   passou para **JSONata** (padrão do Workflow Studio) e a etapa "exportar o ASL e
   versionar no Git" saiu (pouco ganho, poluía o lab).
+- **2026-11**: Lab 06 (EMR on EC2) passa a usar **`emr-spark-8.0.0`** (AWS runtime
+  for Apache Spark, Spark 4, padrão do console) no lugar de `emr-7.1.0`, por
+  decisão do instrutor. A AWS mantém a linha `emr-7.x` (Hive, Presto/Trino, HBase,
+  Flink), então slides que citam Presto no EMR continuam válidos. No 8.x o acesso
+  ao S3 é por **S3A** (sem EMRFS) e o ANSI SQL vem ligado.
 
 ## Boas práticas de Git (várias sessões ao mesmo tempo)
 

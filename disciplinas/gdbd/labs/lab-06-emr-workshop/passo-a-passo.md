@@ -41,7 +41,7 @@ echo "$BUCKET"   # anote este nome: você vai usá-lo nos passos seguintes
 
 ## 1. Preparar dados e script no S3
 
-**Porquê:** com EMRFS, o cluster lê/escreve no S3. Dados e código ficam lá, o
+**Porquê:** o cluster lê/escreve direto no S3 (conector S3A no EMR Spark 8.x; EMRFS nas releases 7.x). Dados e código ficam lá, o
 cluster é descartável.
 
 Este passo é **preparação**, não conceito do lab: gerar o CSV a partir do JSON
@@ -123,14 +123,14 @@ instâncias pequenas para manter perto de US$ 1.
 1. Abra o [Amazon EMR](https://console.aws.amazon.com/emr/) e clique em
    **Create cluster** (em **EMR on EC2 > Clusters**, dependendo da versão do console).
 2. **Name and applications > Name:** `lab06-emr-transient`.
-3. **Amazon EMR release:** o console abre em `emr-spark-8.0.0` (a linha nova, só
-   Spark 4). **Troque para `emr-7.1.0`**, a release testada neste lab. Em
-   **Application bundle**, escolha **Spark** (ou **Custom** e marque apenas
-   Spark). Deixe **Spark Connect endpoint** desmarcado.
-   > Desde 2026 a lista de releases tem **duas linhas**: `emr-7.x` (Hadoop, Hive,
-   > Spark, Presto…) e `emr-spark-8.x`, o
-   > [AWS runtime for Apache Spark](https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-release-spark_8x.html).
-   > A linha `emr-7.x` continua disponível; o EMR não passou a aceitar só Spark.
+3. **Amazon EMR release:** deixe `emr-spark-8.0.0` (o padrão do console). Em
+   **Application bundle**, escolha **Spark**. Deixe **Spark Connect endpoint**
+   desmarcado.
+   > `emr-spark-8.x` é o
+   > [AWS runtime for Apache Spark](https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-spark800-release.html):
+   > Spark 4.0, com YARN e HDFS por baixo, mas sem Hive, Presto/Trino, HBase e
+   > Flink como aplicações (para esses, a AWS mantém a linha `emr-7.x`). O acesso
+   > ao S3 passa a ser pelo conector **S3A**, no lugar do EMRFS.
 4. **Cluster configuration > Uniform instance groups:** o console já vem com
    **Primary**, **Core** e um **Task - 1**, todos `r9g.xlarge`. Ajuste assim:
 
@@ -193,7 +193,7 @@ Waiting**, a opção errada foi marcada (idle time): encerre já em **Terminate*
 ```bash
 CLUSTER_ID=$(aws emr create-cluster \
   --name "lab06-emr-transient" \
-  --release-label emr-7.1.0 \
+  --release-label emr-spark-8.0.0 \
   --applications Name=Spark \
   --instance-type m5.xlarge --instance-count 2 \
   --use-default-roles \
@@ -265,7 +265,7 @@ aws s3 ls "s3://$BUCKET/parquet/" --recursive
 produção, mas ele some ao terminar o step: não dá para "entrar" nele. Aqui você
 sobe um cluster **long running**, entra no master por SSH e usa o Spark de
 forma interativa sobre o Parquet que o passo 3 gerou no S3. É a hora de ver
-Master/Core, YARN e EMRFS funcionando.
+Master/Core, YARN e o acesso ao S3 (S3A) funcionando.
 
 > **Custo:** este cluster fica ligado até você encerrar. Ele tem uma rede de
 > segurança (desliga sozinho após 1 h ocioso), mas **encerre ao terminar**
@@ -315,8 +315,8 @@ steps: fica de pé (*long running*) para você entrar nele.
 **No console:**
 
 1. No [Amazon EMR](https://console.aws.amazon.com/emr/), clique em **Create cluster**.
-2. **Name:** `lab06-emr-interativo` · **Release:** troque `emr-spark-8.0.0` por
-   `emr-7.1.0` · **Application bundle:** Spark.
+2. **Name:** `lab06-emr-interativo` · **Release:** `emr-spark-8.0.0` (o padrão) ·
+   **Application bundle:** Spark.
 3. **Cluster configuration:** **Primary** e **Core** em `m5.xlarge` e **Remove
    instance group** no **Task - 1** (igual ao passo 3).
 4. **Termination option:** agora **sim**, deixe **Automatically terminate cluster
@@ -341,7 +341,7 @@ steps: fica de pé (*long running*) para você entrar nele.
 ```bash
 CLUSTER_ID2=$(aws emr create-cluster \
   --name "lab06-emr-interativo" \
-  --release-label emr-7.1.0 \
+  --release-label emr-spark-8.0.0 \
   --applications Name=Spark \
   --instance-type m5.xlarge --instance-count 2 \
   --use-default-roles \
@@ -398,7 +398,7 @@ aws ec2 authorize-security-group-ingress --group-id "$MASTER_SG" \
 ### 5b.4 Entrar e explorar
 
 **Porquê:** é aqui que você vê o cluster por dentro: YARN, os Core Nodes e o
-Spark lendo o Parquet direto do S3 (EMRFS).
+Spark lendo o Parquet direto do S3 (S3A).
 
 Este passo é uma **sessão SSH interativa**, que não tem equivalente no console.
 Por isso o **script é o caminho principal**. Rode no seu terminal (o

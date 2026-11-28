@@ -72,11 +72,14 @@ alcançado mesmo sem subir o cluster ao vivo. Essa é a lição da preparação 
 - **Vem `r9g.xlarge` e um grupo Task - 1:** são os padrões novos do console.
   Troque Primary e Core para `m5.xlarge` (o tipo que o dry-run confere) e remova o
   Task - 1.
-- **Releases `emr-spark-8.x`:** é a nova linha
-  [AWS runtime for Apache Spark](https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-release-spark_8x.html)
-  (Spark 4, sem Hadoop/Hive/Presto como aplicações) e agora é a **release padrão**
-  do console (`emr-spark-8.0.0`). A linha `emr-7.x` continua disponível no mesmo
-  menu: escolha `emr-7.1.0`, a testada neste lab.
+- **Release `emr-spark-8.0.0`:** é a padrão do console e a que o lab usa (Spark
+  4.0). Ela não traz Hive, Presto ou Hue como aplicações; se você escolheu
+  `emr-7.x` por engano, o lab também roda, mas volte ao padrão para ficar igual à
+  turma.
+- **ANSI SQL ligado por padrão (Spark 4):** um `CAST` de texto inválido para número
+  agora **dá erro** em vez de virar `NULL`. Se o `spark-sql` do passo 5b falhar
+  com `CAST_INVALID_INPUT`, confira o CSV (cabeçalho duplicado, linha vazia) ou use
+  `TRY_CAST`.
 
 ## O step terminou, mas o cluster do passo 3 continua em "Waiting"
 
