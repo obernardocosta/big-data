@@ -236,8 +236,13 @@ final** — aqui, um agregado por time. Pode ser um `CREATE TABLE AS SELECT`
 (CTAS) do Athena gravando no S3.
 
 **No console:** abra o [Amazon Athena](https://console.aws.amazon.com/athena/) >
-**Query editor**, escolha o database `datalake_premier` (e configure o local de
-resultados, como no Lab 03). Rode, trocando `SEU-BUCKET` pelo valor de `$BUCKET`:
+**Query editor** e escolha o database `datalake_premier`. Rode, trocando
+`SEU-BUCKET` pelo valor de `$BUCKET`:
+
+> **Local de resultados do Athena (faça antes da primeira consulta):** no Query
+> editor, abra **Settings > Manage** e, em **Location of query result**, informe
+> `s3://SEU-BUCKET/athena-results/` (o bucket deste lab). Clique em **Save**. Sem
+> isso o Athena recusa a consulta com "No output location provided".
 
 ```sql
 CREATE TABLE datalake_premier.gols_por_time

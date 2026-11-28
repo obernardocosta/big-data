@@ -102,6 +102,8 @@ transformados e orquestrados.
 
 ## Boas práticas de Data Lake → serviço AWS
 
+<div class="text-sm">
+
 | Prática | Serviço AWS |
 |---|---|
 | Armazenar barato por GB | **Amazon S3** |
@@ -113,7 +115,9 @@ transformados e orquestrados.
 | Consulta que lê o dado onde ele está | **Amazon Athena**, Redshift, Presto no EMR |
 | Formato por tipo de análise (+ compressão) | S3 (parquet, orc, avro, csv, json) |
 
-### Todo o curso cabe nesta tabela.
+</div>
+
+**Todo o curso cabe nesta tabela.**
 
 ---
 

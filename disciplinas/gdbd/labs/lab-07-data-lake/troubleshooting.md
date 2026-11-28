@@ -31,8 +31,9 @@ com o passo, o erro e um print.
 - **"external_location already exists"**: o Athena exige um caminho **vazio**
   para CTAS. Use um prefixo novo em `specialized/` ou limpe o anterior:
   `aws s3 rm s3://SEU-BUCKET/specialized/gols_por_time/ --recursive`.
-- **Sem bucket de query results**: configure o local de resultados do Athena
-  (como no Lab 03) antes do CTAS.
+- **Sem bucket de query results** ("No output location provided"): no Athena,
+  **Settings > Manage** > **Location of query result** =
+  `s3://SEU-BUCKET/athena-results/` e **Save**, antes do CTAS.
 - **Tipos**: `fthg`/`ftag` podem vir como string do CSV; use `CAST(... AS integer)`
   (o passo a passo já faz isso).
 

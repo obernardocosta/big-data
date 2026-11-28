@@ -38,7 +38,9 @@ O objetivo é pegar o problema no dia anterior, barato, e não na frente da turm
 Aluno apaga recursos entre as aulas (issue #3: a `GlueCrawlerLabRole` do Lab 02
 não existia no Lab 05). Todo lab **cria o que precisa** (role, bucket, database),
 com script idempotente (`get-role || create-role`), e só *reaproveita* se já existir.
-README e "Pré-requisito" não podem exigir outro lab. O dry-run apenas informa
+README e "Pré-requisito" não podem exigir outro lab. Vale também para **configuração**:
+nada de "como no Lab 03"; escreva o caminho (ex.: Athena > **Settings > Manage** >
+**Location of query result**). O dry-run apenas informa
 (ℹ) quando o recurso falta, pois o passo a passo o cria.
 
 ## SQL no Athena: um comando por bloco

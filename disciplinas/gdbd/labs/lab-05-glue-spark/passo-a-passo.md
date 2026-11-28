@@ -253,8 +253,13 @@ CSV. Catalogamos as **duas** versões do mesmo dado (CSV cru e Parquet) e rodamo
 a mesma pergunta nas duas.
 
 **No console:** abra o [Amazon Athena](https://console.aws.amazon.com/athena/) e
-use o **Query editor** (lembre de configurar o local de resultados, como no
-Lab 03). Em todas as consultas, troque `SEU-BUCKET` pelo valor de `$BUCKET`.
+use o **Query editor**. Em todas as consultas, troque `SEU-BUCKET` pelo valor de
+`$BUCKET`.
+
+> **Local de resultados do Athena (faça antes da primeira consulta):** no Query
+> editor, abra **Settings > Manage** e, em **Location of query result**, informe
+> `s3://SEU-BUCKET/athena-results/` (o bucket deste lab). Clique em **Save**. Sem
+> isso o Athena recusa a consulta com "No output location provided".
 
 > **Rode UMA consulta por vez.** O editor do Athena executa um comando por
 > execução: se você colar tudo junto, ele dá erro de sintaxe. Em cada item, apague
