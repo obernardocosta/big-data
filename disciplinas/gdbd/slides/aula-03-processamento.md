@@ -59,6 +59,8 @@ Ao final, você será capaz de:
 
 ## Roteiro de hoje (sábado · 8h–13h · ~5h)
 
+<div class="text-sm">
+
 Aula longa, mais voltada a **prática**. Janela boa para conduzir o lab com calma.
 
 | Tempo | Bloco |
@@ -71,13 +73,15 @@ Aula longa, mais voltada a **prática**. Janela boa para conduzir o lab com calm
 | 3:40–4:10 | Quando **não** usar Spark (Lambda); discussão |
 | 4:10–5:00 | Aprofundamento guiado (ver abaixo) + fechamento |
 
-> **Usando a folga do sábado (5h):** esta janela absorve o que transbordou da
-> Aula 2 — comece conferindo a **comparação de "Data scanned"** do Lab 04 (com/
-> sem partição). No aprofundamento (4:10–5:00), compare **CSV vs Parquet** no
-> Athena medindo o scan do arquivo que o Lab 05 gerou — amarra particionamento
-> (Aula 2) + formato colunar (Aula 3). É aprofundar, não encher tempo.
+</div>
 
-<!-- Sábado tem 5h: use para consolidar Athena+Parquet e discutir trade-offs. -->
+<!--
+**Usando a folga do sábado (5h):** esta janela absorve o que transbordou da
+Aula 2 — comece conferindo a **comparação de "Data scanned"** do Lab 04 (com/
+sem partição). No aprofundamento (4:10–5:00), compare **CSV vs Parquet** no
+Athena medindo o scan do arquivo que o Lab 05 gerou — amarra particionamento
+(Aula 2) + formato colunar (Aula 3). É aprofundar, não encher tempo.
+ Sábado tem 5h: use para consolidar Athena+Parquet e discutir trade-offs. -->
 
 ---
 
@@ -292,6 +296,8 @@ Aula 2. Instrutor: rode o dry-run.sh do lab ANTES da aula.
 
 ## Demo ao vivo — Lab 05 (instrutor)
 
+<div class="text-sm">
+
 **O que o instrutor vai fazer, passo a passo, no console:**
 
 1. **S3:** abrir o bucket já preparado e mostrar `raw/premier.csv` (CSV cru, jogos reais).
@@ -302,6 +308,8 @@ Aula 2. Instrutor: rode o dry-run.sh do lab ANTES da aula.
 6. **Athena:** rodar a mesma consulta em `premier_csv` e `premier_parquet` e comparar o **Data scanned**.
 
 Depois da demo, **você repete no console** seguindo o [passo a passo do Lab 05](https://github.com/obernardocosta/big-data/blob/main/disciplinas/gdbd/labs/lab-05-glue-spark/passo-a-passo.md). Cada passo tem um script **AWS CLI** recolhido, para quem travar ou quiser acelerar.
+
+</div>
 
 <!--
 Antes da aula: rodar o dry-run.sh do Lab 05; deixar pronto um bucket com

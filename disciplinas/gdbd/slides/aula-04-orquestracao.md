@@ -60,6 +60,8 @@ Ao final, você será capaz de:
 
 ## Roteiro de hoje (Semana 2 · terça · 18h30–22h · ~3h30)
 
+<div class="text-sm">
+
 | Tempo | Bloco |
 |---|---|
 | 0:00–0:30 | Chegada: dúvidas da Aula 3 / limpeza do Lab 05 |
@@ -70,6 +72,8 @@ Ao final, você será capaz de:
 | 2:10–2:35 | Tipos de estado + **Retry/Catch** + Standard × Express |
 | 2:35–3:10 | **Lab 08** — desenhar e quebrar a state machine (5 min de demo + 30 de prática) |
 | 3:10–3:30 | MWAA × Step Functions, fechamento e dúvidas |
+
+</div>
 
 ---
 
@@ -500,6 +504,8 @@ Desafio extra validado: startJobRun.sync + startCrawler + Wait/getCrawler
 
 ## Demo ao vivo — Lab 08 (instrutor)
 
+<div class="text-sm">
+
 **O que o instrutor vai fazer, passo a passo, no console:**
 
 1. **CloudShell:** rodar o script de preparação (passo 0) e mostrar o bloco `PRONTO`
@@ -516,6 +522,8 @@ Desafio extra validado: startJobRun.sync + startCrawler + Wait/getCrawler
    **e-mail**. Abrir **Edit > Code** e mostrar que o desenho é o JSON (ASL).
 
 Depois da demo, **você repete no console** seguindo o [passo a passo do Lab 08](https://github.com/obernardocosta/big-data/blob/main/disciplinas/gdbd/labs/lab-08-step-functions/passo-a-passo.md). Cada passo tem um script **AWS CLI** recolhido, para quem travar ou quiser acelerar.
+
+</div>
 
 <!--
 Antes da aula: rodar o dry-run.sh do Lab 08 (e, na 1ª vez numa conta, com

@@ -61,6 +61,8 @@ Ao final, você será capaz de:
 
 ## Roteiro de hoje (quinta · 18h30–22h · ~3h30)
 
+<div class="text-sm">
+
 | Tempo | Bloco |
 |---|---|
 | 0:00–0:30 | Chegada: dúvidas da Aula 1 / terminar Labs 01–02 |
@@ -72,11 +74,15 @@ Ao final, você será capaz de:
 | 2:35–3:25 | **Lab 04** — particionamento (5 min de demo + 45 de prática) |
 | 3:25–3:30 | Fechamento + o que vem na Aula 3 |
 
-> **Gestão de tempo (2 labs em 3h30):** priorize o **Lab 03** completo (é o que
-> prova "SQL serverless sobre o catálogo"). No **Lab 04**, o essencial é criar a
-> tabela particionada e rodar **uma** consulta com filtro; a **comparação de
-> "Data scanned" com/sem partição** pode ser demonstração sua se o tempo apertar.
-> Os 30 min de chegada são reais — comece a teoria só às 0:30.
+</div>
+
+<!--
+**Gestão de tempo (2 labs em 3h30):** priorize o **Lab 03** completo (é o que
+prova "SQL serverless sobre o catálogo"). No **Lab 04**, o essencial é criar a
+tabela particionada e rodar **uma** consulta com filtro; a **comparação de
+"Data scanned" com/sem partição** pode ser demonstração sua se o tempo apertar.
+Os 30 min de chegada são reais — comece a teoria só às 0:30.
+-->
 
 ---
 
@@ -285,6 +291,8 @@ saber onde estão os dados. Rode o dry-run.sh do lab ANTES da aula.
 
 ## Demo ao vivo — Lab 03 (instrutor)
 
+<div class="text-sm">
+
 **O que o instrutor vai fazer, passo a passo, no console:**
 
 1. **Glue > Data Catalog > Tables:** mostrar que a tabela `jogos` (Lab 01/02) está no catálogo.
@@ -295,6 +303,8 @@ saber onde estão os dados. Rode o dry-run.sh do lab ANTES da aula.
 6. **Mais perguntas:** rodar a maior goleada e os jogos com mais gols.
 
 Depois da demo, **você repete no console** seguindo o [passo a passo do Lab 03](https://github.com/obernardocosta/big-data/blob/main/disciplinas/gdbd/labs/lab-03-athena-queries/passo-a-passo.md). Cada passo tem um script **AWS CLI** recolhido, para quem travar ou quiser acelerar.
+
+</div>
 
 <!--
 Antes da aula: rodar o dry-run.sh do Lab 03; deixar pronto o bucket de results
@@ -408,6 +418,8 @@ script tiver essa flag). Ver .kiro/steering/labs.md.
 
 ## Demo ao vivo — Lab 04 (instrutor)
 
+<div class="text-sm">
+
 **O que o instrutor vai fazer, passo a passo, no console:**
 
 1. **S3:** abrir o bucket já preparado e mostrar a árvore `tabela/year=2024/month=08/...` (a partição é o **nome da pasta**).
@@ -418,6 +430,8 @@ script tiver essa flag). Ver .kiro/steering/labs.md.
 6. **Athena:** rodar a mesma consulta **sem** filtro e comparar os dois **Data scanned**.
 
 Depois da demo, **você repete no console** seguindo o [passo a passo do Lab 04](https://github.com/obernardocosta/big-data/blob/main/disciplinas/gdbd/labs/lab-04-particionamento/passo-a-passo.md). Cada passo tem um script **AWS CLI** recolhido, para quem travar ou quiser acelerar.
+
+</div>
 
 <!--
 Antes da aula: rodar o dry-run.sh do Lab 04; deixar pronto o bucket com a árvore

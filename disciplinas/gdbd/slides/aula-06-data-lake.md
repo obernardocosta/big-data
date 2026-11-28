@@ -46,6 +46,8 @@ Ao final (e do curso), você será capaz de:
 
 ## Roteiro de hoje (Semana 2 · sábado · 8h–13h · ~5h)
 
+<div class="text-sm">
+
 Aula final, janela longa: teoria + **lab de fechamento** com calma.
 
 | Tempo | Bloco |
@@ -58,11 +60,15 @@ Aula final, janela longa: teoria + **lab de fechamento** com calma.
 | 4:15–4:45 | Limpeza + revisão do mapa do curso |
 | 4:45–5:00 | Encerramento e próximos passos |
 
-> **Usando a folga do sábado (5h):** se o **Lab 06 (EMR)** ficou pela metade na
-> quinta (lab caro, janela curta), os 30 min de chegada e o início do dia servem
-> para fechá-lo aqui. O **Lab 07** tem 2h de janela — tempo para construir as 3
-> camadas com calma e revisar, no fim, o **mapa completo do curso**
-> (catálogo → consulta → processamento → orquestração → EMR → Data Lake).
+</div>
+
+<!--
+**Usando a folga do sábado (5h):** se o **Lab 06 (EMR)** ficou pela metade na
+quinta (lab caro, janela curta), os 30 min de chegada e o início do dia servem
+para fechá-lo aqui. O **Lab 07** tem 2h de janela — tempo para construir as 3
+camadas com calma e revisar, no fim, o **mapa completo do curso**
+(catálogo → consulta → processamento → orquestração → EMR → Data Lake).
+-->
 
 ---
 
@@ -186,6 +192,8 @@ Instrutor: rode o dry-run.sh do Lab 07 ANTES da aula. Ver .kiro/steering/labs.md
 
 ## Demo ao vivo — Lab 07 (instrutor)
 
+<div class="text-sm">
+
 **O que o instrutor vai fazer, passo a passo, no console:**
 
 1. **S3:** mostrar o bucket já preparado com a camada **Raw** (`raw/premier/premier.csv`).
@@ -196,6 +204,8 @@ Instrutor: rode o dry-run.sh do Lab 07 ANTES da aula. Ver .kiro/steering/labs.md
 6. **Athena:** consultar `gols_por_time` e mostrar no S3 as três camadas (`raw/`, `clean/`, `specialized/`).
 
 Depois da demo, **você repete no console** seguindo o [passo a passo do Lab 07](https://github.com/obernardocosta/big-data/blob/main/disciplinas/gdbd/labs/lab-07-data-lake/passo-a-passo.md). Cada passo tem um script **AWS CLI** recolhido, para quem travar ou quiser acelerar.
+
+</div>
 
 <!--
 Antes da aula: rodar o dry-run.sh do Lab 07; deixar pronto um bucket com a

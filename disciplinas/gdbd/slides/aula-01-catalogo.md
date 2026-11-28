@@ -82,6 +82,8 @@ Ao final de hoje, você será capaz de:
 
 ## Roteiro de hoje (terça · 18h30–22h · ~3h30)
 
+<div class="text-sm">
+
 | Tempo | Bloco |
 |---|---|
 | 0:00–0:15 | Abertura, combinados e **pontualidade** |
@@ -94,13 +96,15 @@ Ao final de hoje, você será capaz de:
 | 2:35–3:15 | **Lab 02** — Glue Crawler (5 min de demo + 30 de prática) |
 | 3:15–3:30 | Fechamento + o que vem na Aula 2 |
 
-> **Gestão de tempo (aula cheia, 3h30 com 2 labs):** a **introdução do curso**
-> (objetivos, avaliação, referências) é rápida — não gaste mais de 15 min nela.
-> Se o tempo apertar, o **schema evolution** do Lab 01 (passo 5) e a 2ª rodada do
-> Lab 02 viram **demonstração**; o essencial é cada aluno ter **uma tabela
-> catalogada** (manual e via Crawler). Esta é a aula mais densa do curso.
+</div>
 
-<!-- Esta é a 1ª aula: avise que começa 18h30 em ponto (tolerância 10 min). -->
+<!--
+**Gestão de tempo (aula cheia, 3h30 com 2 labs):** a **introdução do curso**
+(objetivos, avaliação, referências) é rápida — não gaste mais de 15 min nela.
+Se o tempo apertar, o **schema evolution** do Lab 01 (passo 5) e a 2ª rodada do
+Lab 02 viram **demonstração**; o essencial é cada aluno ter **uma tabela
+catalogada** (manual e via Crawler). Esta é a aula mais densa do curso.
+ Esta é a 1ª aula: avise que começa 18h30 em ponto (tolerância 10 min). -->
 
 ---
 
@@ -399,6 +403,8 @@ Instrutor: rode o dry-run.sh do lab ANTES da aula. Ver .kiro/steering/labs.md.
 
 ## Demo ao vivo — Lab 01 (instrutor)
 
+<div class="text-sm">
+
 **O que o instrutor vai fazer, passo a passo, no console:**
 
 1. **S3:** abrir o bucket já preparado e mostrar `jogos/jogos.csv` (5 colunas, dados reais).
@@ -409,6 +415,8 @@ Instrutor: rode o dry-run.sh do lab ANTES da aula. Ver .kiro/steering/labs.md.
 6. **Edit schema:** adicionar `gols_visitante` e abrir **Schema versions** para comparar as versões.
 
 Depois da demo, **você repete no console** seguindo o [passo a passo do Lab 01](https://github.com/obernardocosta/big-data/blob/main/disciplinas/gdbd/labs/lab-01-glue-catalog/passo-a-passo.md). Cada passo tem um script **AWS CLI** recolhido, para quem travar ou quiser acelerar.
+
+</div>
 
 <!--
 Antes da aula: rodar o dry-run.sh do Lab 01; deixar pronto um bucket com
@@ -470,6 +478,8 @@ primeira vez em cada conta). Ver .kiro/steering/labs.md.
 
 ## Demo ao vivo — Lab 02 (instrutor)
 
+<div class="text-sm">
+
 **O que o instrutor vai fazer, passo a passo, no console:**
 
 1. **S3:** abrir o bucket já preparado e mostrar a pasta `jogos/` com o `jogos.csv`.
@@ -481,6 +491,8 @@ primeira vez em cada conta). Ver .kiro/steering/labs.md.
 7. **Schema evolution automático:** subir `jogos_v2.csv` na mesma pasta, rodar o Crawler de novo e mostrar a coluna `rodada` aparecendo.
 
 Depois da demo, **você repete no console** seguindo o [passo a passo do Lab 02](https://github.com/obernardocosta/big-data/blob/main/disciplinas/gdbd/labs/lab-02-glue-crawler/passo-a-passo.md). Cada passo tem um script **AWS CLI** recolhido, para quem travar ou quiser acelerar.
+
+</div>
 
 <!--
 Antes da aula: rodar o dry-run.sh do Lab 02 (com --check-account); deixar pronto

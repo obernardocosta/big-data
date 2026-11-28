@@ -67,9 +67,13 @@ src: ./aula-01-catalogo.md
   anterior (regra em `.kiro/steering/didatica.md`).
 - Atividade em sala: nomeie cada item numa tabela e diga o que entregar e como
   saber que acertou; gabarito nas notas do instrutor.
-- Valide o visual com `npx slidev export disciplinas/<disciplina>/slides/aula-NN-tema.md --format png --output /tmp/aula`
+- Valide o visual com `npx slidev export disciplinas/<disciplina>/slides/index.md --format png --output /tmp/aula`
   e olhe os slides alterados.
 
 ## Diagrama + tabela
 
 Dois slides: diagrama grande; depois diagrama pequeno (TB) à esquerda e a tabela à direita. Ver `didatica.md`.
+
+## Conferir o visual no deck inteiro
+
+Exporte `index.md` (tema `seriph`, o mesmo do site), não só a aula: o tema padrão tem fonte menor e esconde cortes. Roteiro e demo em `<div class="text-sm">`; dica de tempo para o instrutor vai nas notas. Ver `didatica.md`, item 12.

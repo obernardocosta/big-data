@@ -51,6 +51,8 @@ Ao final, você será capaz de:
 
 ## Roteiro de hoje (Semana 2 · quinta · 18h30–22h · ~3h30)
 
+<div class="text-sm">
+
 Janela noturna + lab com custo: **gestão de tempo é crítica** aqui.
 
 | Tempo | Bloco |
@@ -65,6 +67,8 @@ Janela noturna + lab com custo: **gestão de tempo é crítica** aqui.
 > **Se o cluster não subir rápido, vá para o plano B (demonstração).** A janela
 > é curta e o lab é o historicamente problemático — não queime a aula tentando
 > provisionar.
+
+</div>
 
 ---
 
@@ -237,6 +241,8 @@ demonstrar).
 
 ## Demo ao vivo — Lab 06 (instrutor)
 
+<div class="text-sm">
+
 **O que o instrutor vai fazer, passo a passo, no console:**
 
 1. **S3:** mostrar o bucket já preparado com `raw/premier.csv` e `scripts/etl.py`.
@@ -248,6 +254,8 @@ demonstrar).
 7. **S3:** abrir `parquet/` e ver o resultado do ETL.
 
 Depois da demo, **você repete no console** seguindo o [passo a passo do Lab 06](https://github.com/obernardocosta/big-data/blob/main/disciplinas/gdbd/labs/lab-06-emr-workshop/passo-a-passo.md). Cada passo tem um script **AWS CLI** recolhido (a conexão SSH é por script). Se o cluster não subir, o instrutor conduz o plano B como demonstração.
+
+</div>
 
 <!--
 Antes da aula: rodar o dry-run.sh REFORÇADO do Lab 06 na véspera (capacidade,

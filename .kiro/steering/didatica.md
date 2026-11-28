@@ -93,7 +93,12 @@ ser pedida. **Parte é automática:**
    `</div>`; sem isso o Slidev mostra o `[texto](url)` cru. `grep` por linhas
    `[...](http...)` coladas num `<div ...>` deve voltar vazio.
 12. **Cabe no slide**: diagrama, tabela ou vídeo alterado é conferido no slide
-   renderizado (`npx slidev export <aula>.md --format png`), não só no build.
+   renderizado, não só no build. Exporte o **deck inteiro**
+   (`npx slidev export index.md --format png`): é ele que o site publica, com o
+   tema `seriph` (fonte maior). Exportar só `aula-NN.md` usa o tema padrão e
+   esconde cortes (visto na Aula 6, slide 141). Roteiro e demo vão em
+   `<div class="text-sm">`; nota de gestão de tempo para o instrutor vai nas
+   notas (`<!-- -->`), não no slide.
    Nada pode vazar pela borda nem sobrar meia tela vazia.
 
 ## Diagrama + tabela: dois slides, nunca um só
