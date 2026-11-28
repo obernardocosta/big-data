@@ -14,7 +14,7 @@ prática: o cluster processa, os dados ficam no S3.
 
 ## O que você aprende aqui
 
-- Diferença entre cluster **transient** e **long running** e quando usar cada um.
+- Por que o cluster **transient** (sobe, roda o job e desliga) é o padrão econômico, e quando um **long running** faria sentido.
 - Papéis de **Master / Core / Task Node** e por que Task Node combina com Spot.
 - **Dados no S3, cluster efêmero** (conector S3A no EMR Spark 8.x; EMRFS no 7.x): por que desacoplar storage e computação.
 - Boas práticas de particionamento, formato e escala vistas em aula.
@@ -24,8 +24,7 @@ prática: o cluster processa, os dados ficam no S3.
 1. O instrutor faz uma **demo ao vivo** no console.
 2. Você repete no **console**, seguindo o [passo a passo](passo-a-passo.md).
 3. Cada passo tem o **script AWS CLI** recolhido, para travas ou para ganhar tempo.
-   A preparação (gerar o CSV e o `etl.py`) e a conexão **SSH** usam o script
-   como caminho principal.
+   A preparação (gerar o CSV e o `etl.py`) usa o script como caminho principal.
 4. Encontrou algo errado? [Abra uma issue](https://github.com/obernardocosta/big-data/issues/new?template=problema-no-lab.yml&title=%5BGDBD+Lab+06%5D+&labels=lab).
 
 ## Dados do lab
@@ -39,11 +38,11 @@ sobre ele.
 | Item | Valor |
 |---|---|
 | Conta AWS | com acesso ao Console e à AWS CLI |
-| Tipo de usuário | **IAM obrigatório** — root **não** conecta no EMR Notebooks |
+| Tipo de usuário | **IAM** (não use o usuário root) |
 | Região | `us-east-1` (tenha uma região alternativa pronta — ver plano B) |
 | Serviços | Amazon EMR, Amazon S3, Amazon EC2, IAM (e Step Functions no extra) |
 | Pré-requisito | roles de serviço do EMR (`EMR_DefaultRole`, `EMR_EC2_DefaultRole`) |
-| Ferramentas | AWS CLI v2 configurada; cliente `ssh` (o par de chaves é criado no passo 5b) |
+| Ferramentas | AWS CLI v2 configurada (ou o AWS CloudShell) |
 
 ## Custo estimado
 
@@ -53,14 +52,14 @@ sobre ele.
 
 ## Tempo estimado
 
-**65 minutos**: ~5 min de demo ao vivo do instrutor + ~60 min de prática no console.
+**45 minutos**: ~5 min de demo ao vivo do instrutor + ~40 min de prática no console
+(o cluster leva ~10 min para subir, rodar o step e desligar).
 Os scripts AWS CLI (recolhidos em cada passo) servem para acelerar se o tempo apertar.
 
 ## Resultado esperado
 
-Um cluster EMR transient que executa um ETL em Spark e grava Parquet no S3; e um
-cluster long running em que você entra por SSH e consulta esse Parquet com
-`spark-sql`/`pyspark` (e, no extra, uma Step Function orquestrando os steps).
+Um cluster EMR transient que executa um ETL em Spark, grava Parquet no S3 e
+**desliga sozinho** (e, no extra, uma Step Function orquestrando os steps).
 
 ## Ponto de parada seguro
 
@@ -75,18 +74,13 @@ queime tempo de aula tentando provisionar.
 
 **No console:**
 
-1. [Amazon EMR](https://console.aws.amazon.com/emr/) > **Clusters**: selecione
-   `lab06-emr-transient` e `lab06-emr-interativo` (se ainda estiverem ativos) e
-   clique em **Terminate**. Confirme que o status final é **Terminated** e que não
+1. [Amazon EMR](https://console.aws.amazon.com/emr/) > **Clusters**: se o
+   `lab06-emr-transient` ainda estiver ativo (por exemplo, em **Waiting**),
+   selecione-o e clique em **Terminate**. Confirme que o status final é **Terminated** e que não
    há nenhum cluster ativo (filtro **Active**).
-2. [EC2 > Security Groups](https://console.aws.amazon.com/ec2/home#SecurityGroups):
-   no security group do master, **Edit inbound rules** e apague a regra SSH
-   (porta 22) do seu IP.
-3. [EC2 > Key Pairs](https://console.aws.amazon.com/ec2/home#KeyPairs): apague a
-   chave `lab06-...` e remova o `.pem` local.
-4. [Amazon S3](https://console.aws.amazon.com/s3/): abra o seu bucket, **Empty** e
+2. [Amazon S3](https://console.aws.amazon.com/s3/): abra o seu bucket, **Empty** e
    depois **Delete**.
-5. Se fez o extra: [AWS Step Functions](https://console.aws.amazon.com/states/),
+3. Se fez o extra: [AWS Step Functions](https://console.aws.amazon.com/states/),
    apague a máquina de estados que criou.
 
 <details>
@@ -99,12 +93,6 @@ aws emr terminate-clusters --cluster-ids <CLUSTER_ID>
 # confirme que terminou
 aws emr describe-cluster --cluster-id <CLUSTER_ID> \
   --query 'Cluster.Status.State'
-
-# cluster interativo do passo 5b + acesso SSH
-aws emr terminate-clusters --cluster-ids <CLUSTER_ID2>
-aws ec2 revoke-security-group-ingress --group-id <MASTER_SG> \
-  --protocol tcp --port 22 --cidr <SEU_IP>/32
-aws ec2 delete-key-pair --key-name <KEYNAME> && rm -f <KEYNAME>.pem
 
 # confira que nada ficou ligado
 aws emr list-clusters --active --query 'Clusters[].Id'

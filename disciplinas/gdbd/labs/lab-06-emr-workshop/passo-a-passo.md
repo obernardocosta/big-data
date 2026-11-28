@@ -7,8 +7,8 @@
 > 2. Repita você mesmo **no console da AWS**, seguindo as instruções de cada passo.
 > 3. Travou ou está sem tempo? Os passos têm um bloco **"Prefere o terminal?"**
 >    (recolhido) com o mesmo passo em **AWS CLI**. Clique para abrir. A
->    preparação (passo 1) e a conexão **SSH** (passo 5b.4) usam o script como
->    caminho principal, e o texto explica por quê.
+>    preparação (passo 1) usa o script como caminho principal, e o texto explica
+>    por quê.
 >
 > ⚠️ **Aviso:** a AWS muda nomes de menus e botões com frequência. Se algo não
 > estiver exatamente como descrito, procure pelo **objetivo** do passo, use o
@@ -29,12 +29,10 @@ Os passos de script rodam no terminal ou no
 ```bash
 export BUCKET="gdbd-lab06-$(whoami)-$RANDOM"
 export REGION="us-east-1"
-# SSH no cluster e opcional e este lab nao precisa dele. Se quiser, veja a nota
-# no passo 3 (a chave precisa EXISTIR na regiao, senao o cluster falha).
 echo "$BUCKET"   # anote este nome: você vai usá-lo nos passos seguintes
 ```
 
-> **Antes de começar, confira a quota.** Cada cluster do lab usa 2 × `m5.xlarge`
+> **Antes de começar, confira a quota.** O cluster do lab usa 2 × `m5.xlarge`
 > = 8 vCPUs. Em [Service Quotas > EC2](https://console.aws.amazon.com/servicequotas/home/services/ec2/quotas),
 > procure **Running On-Demand Standard (A, C, D, H, I, M, R, T, Z) instances**
 > (código `L-1216C47A`) e veja se o valor aplicado é de pelo menos 8 vCPUs.
@@ -157,16 +155,16 @@ instâncias pequenas para manter perto de US$ 1.
    | **Automatically terminate the cluster after the last step ends** | **SIM, esta** (é o que o torna *transient*) |
    | Automatically terminate cluster after idle time (recommended), com `01:00:00` | **não**: vem **marcada por padrão**; com ela o cluster fica ligado (e cobrando) até 1 h depois do step |
 
-   > Só o cluster interativo do passo 5b usa *idle time*. Aqui, não. Deixe
-   > **Use termination protection** desligado.
+   > *Idle time* serve para cluster **long running** (interativo), que este lab
+   > não usa. Deixe **Use termination protection** desligado.
 7. **Cluster logs:** **Publish cluster-specific logs to Amazon S3** já vem
    marcado com um bucket `aws-logs-...`; troque o **Amazon S3 location** para
    `s3://SEU-BUCKET/logs/` (troque `SEU-BUCKET` pelo valor de `$BUCKET`).
 8. **Segurança e permissões** (dois blocos, quase no fim da página):
    - **Security configuration and EC2 key pair:** deixe **Security
-     configuration** e **Amazon EC2 key pair for SSH to the cluster** vazios (o
-     SSH é opcional; veja a nota abaixo). O aviso amarelo sobre a chave pode ser
-     ignorado.
+     configuration** e **Amazon EC2 key pair for SSH to the cluster** vazios:
+     este lab não entra no cluster por SSH. O aviso amarelo sobre a chave pode
+     ser ignorado.
    - **Identity and Access Management (IAM) roles - required:**
      - **Amazon EMR service role:** **Choose an existing service role** >
        **Service role** = `EMR_DefaultRole`.
@@ -177,10 +175,6 @@ instâncias pequenas para manter perto de US$ 1.
        avisa "You must choose a service role and instance profile".)
 9. Clique em **Create cluster**.
 
-> **Quer SSH no master?** Escolha em **EC2 key pair** uma chave que **exista** em
-> `us-east-1` (em [EC2 > Key Pairs](https://console.aws.amazon.com/ec2/home#KeyPairs)).
-> Com um nome inexistente o cluster é aceito, mas morre em ~30 s com
-> `VALIDATION_ERROR: The given SSH key name was invalid`.
 
 **Como saber que deu certo:** a página do cluster mostra o status **Starting** e,
 depois de alguns minutos, **Running** e **Terminating/Terminated** (ao fim do step).
@@ -205,11 +199,6 @@ CLUSTER_ID=$(aws emr create-cluster \
 echo "Cluster: $CLUSTER_ID"
 ```
 
-> **Quer SSH no master?** Acrescente `--ec2-attributes KeyName=SUA-CHAVE` ao
-> comando, com uma chave que **exista** em `$REGION`
-> (`aws ec2 describe-key-pairs --query 'KeyPairs[].KeyName'`). Com um nome
-> inexistente o cluster é aceito, mas morre em ~30 s com
-> `VALIDATION_ERROR: The given SSH key name was invalid`.
 
 </details>
 
@@ -255,211 +244,6 @@ bucket > pasta `parquet/`.
 
 ```bash
 aws s3 ls "s3://$BUCKET/parquet/" --recursive
-```
-
-</details>
-
-## 5b. Workshop interativo: entrar no cluster e explorar com Spark
-
-**Porquê:** o cluster transient do passo 3 é o jeito certo de rodar ETL em
-produção, mas ele some ao terminar o step: não dá para "entrar" nele. Aqui você
-sobe um cluster **long running**, entra no master por SSH e usa o Spark de
-forma interativa sobre o Parquet que o passo 3 gerou no S3. É a hora de ver
-Master/Core, YARN e o acesso ao S3 (S3A) funcionando.
-
-> **Custo:** este cluster fica ligado até você encerrar. Ele tem uma rede de
-> segurança (desliga sozinho após 1 h ocioso), mas **encerre ao terminar**
-> (passo 5b.5). ~US$ 0,50 por hora.
-
-> **Espere o cluster do passo 3 chegar em `Terminated` antes de subir este.**
-> Cada cluster usa 2 × m5.xlarge = 8 vCPUs, e contas novas costumam ter quota
-> de **8 vCPUs** On-Demand (confira a sua em
-> [Service Quotas > EC2](https://console.aws.amazon.com/servicequotas/home/services/ec2/quotas)).
-> Com os dois ligados ao mesmo tempo, o segundo falha por falta de capacidade.
-
-### 5b.1 Criar seu par de chaves (fica só com você)
-
-**Porquê:** o SSH no EMR autentica por chave. A parte privada (`.pem`) é baixada
-uma única vez e fica só com você.
-
-**No console:**
-
-1. Abra [EC2 > Key Pairs](https://console.aws.amazon.com/ec2/home#KeyPairs) e
-   clique em **Create key pair**.
-2. **Name:** `lab06-seunome` · **Key pair type:** RSA · **Private key file
-   format:** `.pem`. Clique em **Create key pair**; o download começa na hora.
-3. Mova o arquivo para a pasta onde vai rodar o `ssh` e proteja-o:
-   `chmod 400 lab06-seunome.pem` (o `ssh` recusa chave com permissão aberta).
-4. No terminal, defina `export KEYNAME="lab06-seunome"` (o mesmo nome usado acima).
-
-**Como saber que deu certo:** a chave aparece em **Key Pairs** e o arquivo `.pem`
-está na sua máquina.
-
-<details>
-<summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
-
-```bash
-export KEYNAME="lab06-$(whoami)"
-aws ec2 create-key-pair --key-name "$KEYNAME" \
-  --query KeyMaterial --output text > "$KEYNAME.pem"
-chmod 400 "$KEYNAME.pem"     # o ssh recusa chave com permissao aberta
-```
-
-</details>
-
-### 5b.2 Subir o cluster long running com a chave
-
-**Porquê:** diferente do passo 3, este cluster **não** termina sozinho ao fim dos
-steps: fica de pé (*long running*) para você entrar nele.
-
-**No console:**
-
-1. No [Amazon EMR](https://console.aws.amazon.com/emr/), clique em **Create cluster**.
-2. **Name:** `lab06-emr-interativo` · **Release:** `emr-spark-8.0.0` (o padrão) ·
-   **Application bundle:** Spark.
-3. **Cluster configuration:** **Primary** e **Core** em `m5.xlarge` e **Remove
-   instance group** no **Task - 1** (igual ao passo 3).
-4. **Termination option:** agora **sim**, deixe **Automatically terminate cluster
-   after idle time (recommended)** com `01:00:00` (o padrão). **Não** escolha
-   *after the last step ends*: este cluster não tem steps e encerraria logo ao
-   subir.
-5. **Cluster logs:** troque o local para `s3://SEU-BUCKET/logs/`.
-6. **Segurança e permissões** (dois blocos): em **Security configuration and EC2
-   key pair**, escolha em **Amazon EC2 key pair for SSH to the cluster** a chave
-   do passo 5b.1; em **Identity and Access Management (IAM) roles**, as mesmas
-   roles do passo 3 (`EMR_DefaultRole` e `EMR_EC2_DefaultRole`, via **Choose an
-   existing…**).
-7. Clique em **Create cluster** e espere o status **Waiting** (~5 min, "Cluster
-   ready to run steps").
-
-**Como saber que deu certo:** o status do cluster é **Waiting**. Anote o
-**Cluster ID** (`j-...`).
-
-<details>
-<summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
-
-```bash
-CLUSTER_ID2=$(aws emr create-cluster \
-  --name "lab06-emr-interativo" \
-  --release-label emr-spark-8.0.0 \
-  --applications Name=Spark \
-  --instance-type m5.xlarge --instance-count 2 \
-  --use-default-roles \
-  --ec2-attributes KeyName="$KEYNAME" \
-  --auto-termination-policy IdleTimeout=3600 \
-  --log-uri "s3://$BUCKET/logs/" \
-  --region "$REGION" --query 'ClusterId' --output text)
-
-# ~5 min ate WAITING ("Cluster ready to run steps")
-aws emr describe-cluster --cluster-id "$CLUSTER_ID2" \
-  --query 'Cluster.Status.State'
-```
-
-</details>
-
-### 5b.3 Liberar o SSH só para o seu IP
-
-**Porquê:** por padrão o security group do master **não** aceita SSH da
-internet. Sem este passo o `ssh` fica parado e termina em `Operation timed out`.
-Liberamos só o seu IP (`/32`), nunca `0.0.0.0/0`.
-
-**No console:**
-
-1. Na página do cluster ([Amazon EMR](https://console.aws.amazon.com/emr/)), aba
-   **Summary** (ou **Properties**), anote o **Primary node public DNS**
-   (`ec2-...amazonaws.com`).
-2. Na mesma página, em **Network and security** (ou **EC2 security groups
-   (firewall)**), clique no link do security group do **Primary node**
-   (`ElasticMapReduce-master`).
-3. Em [EC2 > Security Groups](https://console.aws.amazon.com/ec2/home#SecurityGroups),
-   aba **Inbound rules**, clique em **Edit inbound rules** > **Add rule**:
-   **Type** `SSH` (porta 22) · **Source** `My IP`. Salve.
-4. No terminal, defina `export MASTER_DNS="<o DNS anotado>"`.
-
-**Como saber que deu certo:** o security group do master tem uma regra de entrada
-`SSH / 22` com o **seu IP** `/32` (e **não** `0.0.0.0/0`).
-
-<details>
-<summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
-
-```bash
-export MASTER_DNS=$(aws emr describe-cluster --cluster-id "$CLUSTER_ID2" \
-  --query 'Cluster.MasterPublicDnsName' --output text)
-export MASTER_SG=$(aws emr describe-cluster --cluster-id "$CLUSTER_ID2" \
-  --query 'Cluster.Ec2InstanceAttributes.EmrManagedMasterSecurityGroup' --output text)
-export MYIP=$(curl -s https://checkip.amazonaws.com)
-
-aws ec2 authorize-security-group-ingress --group-id "$MASTER_SG" \
-  --protocol tcp --port 22 --cidr "${MYIP}/32"
-```
-
-</details>
-
-### 5b.4 Entrar e explorar
-
-**Porquê:** é aqui que você vê o cluster por dentro: YARN, os Core Nodes e o
-Spark lendo o Parquet direto do S3 (S3A).
-
-Este passo é uma **sessão SSH interativa**, que não tem equivalente no console.
-Por isso o **script é o caminho principal**. Rode no seu terminal (o
-[AWS CloudShell](https://us-east-1.console.aws.amazon.com/cloudshell/home?region=us-east-1)
-também serve, mas você precisa enviar o `.pem` para ele):
-
-```bash
-ssh -i "$KEYNAME.pem" hadoop@"$MASTER_DNS"
-```
-
-Já dentro do master:
-
-```bash
-yarn node -list          # os Core Nodes que executam o trabalho
-spark-sql -S -e "
-  SELECT HomeTeam AS time, SUM(CAST(FTHG AS INT)) AS gols_casa
-  FROM parquet.\`s3://SEU-BUCKET/parquet/\`
-  GROUP BY HomeTeam ORDER BY gols_casa DESC LIMIT 5"
-# ou abra o shell interativo:  pyspark
-```
-
-**Como saber que deu certo:** resultado esperado (dados reais 2024/25):
-Manchester City FC 43, Liverpool FC 42, Newcastle United FC 40, Brentford FC
-40… O mesmo número que o Athena deu no Lab 03: o dado mora no S3 e **qualquer
-motor** lê.
-
-> Antes do resultado, o `spark-sql` imprime várias linhas `WARN` (HiveConf,
-> ObjectStore, `spark.yarn.jars`...). São normais num cluster novo: ignore e
-> procure o ranking no fim da saída. A primeira consulta leva ~30 s porque o
-> Spark sobe os executores no YARN.
-
-### 5b.5 Encerrar e limpar (não pule)
-
-**Porquê:** este cluster é cobrado enquanto estiver ligado. Encerre também o
-acesso (regra do security group e chave).
-
-**No console:**
-
-1. No terminal, saia do master com `exit`.
-2. [Amazon EMR](https://console.aws.amazon.com/emr/): selecione
-   `lab06-emr-interativo` e clique em **Terminate** (confirme).
-3. [EC2 > Security Groups](https://console.aws.amazon.com/ec2/home#SecurityGroups):
-   no security group do master, **Edit inbound rules** e **apague** a regra SSH
-   do seu IP. Salve.
-4. [EC2 > Key Pairs](https://console.aws.amazon.com/ec2/home#KeyPairs): selecione a
-   chave `lab06-...` e **Actions > Delete**. Apague também o `.pem` local
-   (`rm -f lab06-seunome.pem`).
-
-**Como saber que deu certo:** o cluster aparece como **Terminated** e a lista de
-clusters ativos fica vazia.
-
-<details>
-<summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
-
-```bash
-exit   # sai do master
-aws emr terminate-clusters --cluster-ids "$CLUSTER_ID2"
-aws ec2 revoke-security-group-ingress --group-id "$MASTER_SG" \
-  --protocol tcp --port 22 --cidr "${MYIP}/32"
-aws ec2 delete-key-pair --key-name "$KEYNAME"
-rm -f "$KEYNAME.pem"
 ```
 
 </details>

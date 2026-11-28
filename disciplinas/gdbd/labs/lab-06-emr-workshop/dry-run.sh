@@ -9,12 +9,11 @@
 #
 # Uso:
 #   ./dry-run.sh
-#   REGION=us-east-2 KEYNAME=minha-chave INSTANCE_TYPE=m5.xlarge ./dry-run.sh
+#   REGION=us-east-2 INSTANCE_TYPE=m5.xlarge ./dry-run.sh
 #
 set -uo pipefail
 
 REGION="${REGION:-us-east-1}"
-KEYNAME="${KEYNAME:-}"
 INSTANCE_TYPE="${INSTANCE_TYPE:-m5.xlarge}"
 ok=0
 fail=0
@@ -29,7 +28,7 @@ echo "== Dry-run REFORÇADO Lab 06 (EMR) | regiao: $REGION | tipo: $INSTANCE_TYP
 echo "   (NAO sobe cluster; apenas verifica se o ambiente aguenta subir)"
 
 # 1. AWS CLI
-echo "[1/8] AWS CLI"
+echo "[1/7] AWS CLI"
 if command -v aws >/dev/null 2>&1; then
   pass "AWS CLI encontrada ($(aws --version 2>&1 | head -n1))"
 else
@@ -37,7 +36,7 @@ else
 fi
 
 # 2. Credencial
-echo "[2/8] Credencial"
+echo "[2/7] Credencial"
 CALLER_JSON="$(aws sts get-caller-identity --output json 2>/dev/null)"
 if [ -n "$CALLER_JSON" ]; then
   ARN="$(printf '%s' "$CALLER_JSON" | grep -o '"Arn"[^,]*' | cut -d'"' -f4)"
@@ -47,11 +46,11 @@ else
   ARN=""
 fi
 
-# 3. Usuario IAM (OBRIGATORIO: root nao conecta no EMR Notebooks)
-echo "[3/8] Usuario IAM (OBRIGATORIO - root nao conecta no EMR Notebooks)"
+# 3. Usuario IAM (nao root)
+echo "[3/7] Usuario IAM (deve ser IAM, nao root)"
 if [ -n "${ARN:-}" ]; then
   if printf '%s' "$ARN" | grep -q ':root'; then
-    bad "Voce esta como ROOT. O EMR Notebooks exige usuario IAM."
+    bad "Voce esta como ROOT. Use um usuario IAM para o lab."
   else
     pass "Usuario IAM (ok)."
   fi
@@ -60,7 +59,7 @@ else
 fi
 
 # 4. Regiao configurada
-echo "[4/8] Regiao"
+echo "[4/7] Regiao"
 CUR_REGION="$(aws configure get region 2>/dev/null)"
 if [ "$CUR_REGION" = "$REGION" ]; then
   pass "Regiao configurada = $REGION"
@@ -71,7 +70,7 @@ else
 fi
 
 # 5. Roles de servico do EMR
-echo "[5/8] Roles de servico do EMR"
+echo "[5/7] Roles de servico do EMR"
 if aws iam get-role --role-name EMR_DefaultRole >/dev/null 2>&1 \
    && aws iam get-role --role-name EMR_EC2_DefaultRole >/dev/null 2>&1; then
   pass "EMR_DefaultRole e EMR_EC2_DefaultRole existem."
@@ -80,7 +79,7 @@ else
 fi
 
 # 6. Permissao de EMR (read-only)
-echo "[6/8] Permissao EMR (read-only)"
+echo "[6/7] Permissao EMR (read-only)"
 if aws emr list-clusters --region "$REGION" >/dev/null 2>&1; then
   pass "elasticmapreduce:ListClusters permitido."
 else
@@ -88,7 +87,7 @@ else
 fi
 
 # 7. CAPACIDADE/QUOTA de EC2 na regiao (a causa da falha historica)
-echo "[7/8] Capacidade/quota de EC2 na regiao (ponto critico)"
+echo "[7/7] Capacidade/quota de EC2 na regiao (ponto critico)"
 # 7a. o tipo de instancia e oferecido nesta regiao?
 OFFERED="$(aws ec2 describe-instance-type-offerings \
   --location-type region --region "$REGION" \
@@ -107,23 +106,6 @@ if [ -n "$QUOTA" ] && [ "$QUOTA" != "None" ]; then
   pass "Quota de vCPUs On-Demand (Standard) em $REGION: $QUOTA."
 else
   warnf "Nao consegui ler a quota de vCPUs (Service Quotas). Verifique manualmente."
-fi
-
-# 8. Par de chaves EC2 (para SSH, opcional mas recomendado)
-echo "[8/8] Par de chaves EC2 (para SSH)"
-if [ -z "$KEYNAME" ]; then
-  info "KEYNAME nao informado. O par de chaves e criado no passo 5b do lab."
-  # --dry-run so valida a permissao: nao cria a chave. "DryRunOperation" = permitido.
-  KP_PROBE="$(aws ec2 create-key-pair --key-name dryrun-probe --dry-run --region "$REGION" 2>&1)"
-  if printf '%s' "$KP_PROBE" | grep -q DryRunOperation; then
-    pass "ec2:CreateKeyPair permitido (o passo 5b vai conseguir criar a chave)."
-  else
-    warnf "Sem ec2:CreateKeyPair: o SSH do passo 5b nao vai funcionar."
-  fi
-elif aws ec2 describe-key-pairs --key-names "$KEYNAME" --region "$REGION" >/dev/null 2>&1; then
-  pass "Par de chaves '$KEYNAME' existe em $REGION."
-else
-  warnf "Par de chaves '$KEYNAME' nao encontrado em $REGION (so afeta o SSH)."
 fi
 
 # Dados reais (repo data) + python3 para gerar o CSV

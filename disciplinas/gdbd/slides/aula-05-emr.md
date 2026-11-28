@@ -226,9 +226,9 @@ steps com **AWS Step Functions**.
 - Setup → criação do cluster → ETL com Spark.
 - **Extra/desafio:** orquestrar o EMR com Step Functions.
 
-**Custo aproximado: US$ 1.** Exige **usuário IAM** (root não conecta no Notebook).
+**Custo aproximado: US$ 1.** Use um **usuário IAM** (não o root).
 
-**Tempo:** 65 min (5 min de demo + 60 min de prática)
+**Tempo:** 45 min (5 min de demo + 40 min de prática; o cluster leva ~7 min para subir, rodar e desligar)
 
 Instruções versionadas: [`labs/lab-06-emr-workshop/`](https://github.com/obernardocosta/big-data/tree/main/disciplinas/gdbd/labs/lab-06-emr-workshop) · achou um problema? [abra uma issue](https://github.com/obernardocosta/big-data/issues/new?template=problema-no-lab.yml&title=%5BGDBD+Lab+06%5D+&labels=lab)
 

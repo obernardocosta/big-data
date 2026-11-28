@@ -19,11 +19,6 @@ com o passo, o erro e um print.
 - **Quota de vCPU estourada**: peça aumento em Service Quotas (código
   `L-1216C47A`) com antecedência — não dá para resolver na hora da aula.
 
-## "You must specify a key pair" / não consigo SSH
-
-- O SSH é **opcional** neste lab. Para usar, informe um par de chaves existente
-  (`--ec2-attributes KeyName=...`) e libere a **porta 22** no Security Group
-  **só para o seu IP** (nunca `0.0.0.0/0`).
 
 ## Não consigo conectar no EMR Notebooks
 
@@ -77,9 +72,9 @@ alcançado mesmo sem subir o cluster ao vivo. Essa é a lição da preparação 
   `emr-7.x` por engano, o lab também roda, mas volte ao padrão para ficar igual à
   turma.
 - **ANSI SQL ligado por padrão (Spark 4):** um `CAST` de texto inválido para número
-  agora **dá erro** em vez de virar `NULL`. Se o `spark-sql` do passo 5b falhar
-  com `CAST_INVALID_INPUT`, confira o CSV (cabeçalho duplicado, linha vazia) ou use
-  `TRY_CAST`.
+  agora **dá erro** em vez de virar `NULL`. Se o step falhar com
+  `CAST_INVALID_INPUT` (veja o `stderr` em `s3://SEU-BUCKET/logs/`), confira o CSV
+  (cabeçalho duplicado, linha vazia) ou use `TRY_CAST`.
 
 ## O step terminou, mas o cluster do passo 3 continua em "Waiting"
 

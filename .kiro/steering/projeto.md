@@ -95,6 +95,9 @@ _fonte/     -> PDFs originais exportados dos Slides (referência, fora do build)
   decisão do instrutor. A AWS mantém a linha `emr-7.x` (Hive, Presto/Trino, HBase,
   Flink), então slides que citam Presto no EMR continuam válidos. No 8.x o acesso
   ao S3 é por **S3A** (sem EMRFS) e o ANSI SQL vem ligado.
+  Testado de verdade (step ETL `COMPLETED`, cluster `TERMINATED` sozinho em ~7 min).
+  O passo 5b (cluster interativo + SSH) saiu: pouco ganho e muito atrito; o lab
+  ficou só no job transient (45 min).
 
 ## Boas práticas de Git (várias sessões ao mesmo tempo)
 
