@@ -14,6 +14,17 @@ com o passo, o erro e um print.
   ela tem leitura em `scripts/` e **escrita** em `out/`. No lab usamos
   `AmazonS3FullAccess`; em produção, restrinja ao bucket.
 
+## A `EMRServerlessJobRole` não aparece em **Runtime role** ao submeter o job
+
+- O console só lista roles cuja **trust policy** confia em
+  `emr-serverless.amazonaws.com`. Confira em [IAM](https://console.aws.amazon.com/iam/)
+  > **Roles** > `EMRServerlessJobRole` > aba **Trust relationships**. Se a role
+  não existe ou confia em outro serviço, rode no
+  [CloudShell](https://us-east-1.console.aws.amazon.com/cloudshell/home?region=us-east-1)
+  o script recolhido do **passo 2** (cria a role com a trust certa e o S3).
+- Depois de criar, **recarregue a página** do Submit job run (a lista não se
+  atualiza sozinha).
+
 ## "The specified role cannot be assumed by EMR Serverless"
 
 - A trust policy da RuntimeRole precisa permitir o principal

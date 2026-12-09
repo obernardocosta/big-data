@@ -157,7 +157,9 @@ echo "Application: $APP_ID"
 1. Em **EMR Serverless**, abra a Application `lab-pdn-emrs` e clique em
    **Submit job run**.
 2. **Name:** `lab-pdn-job` (qualquer nome).
-3. **Runtime role:** selecione `EMRServerlessJobRole`.
+3. **Runtime role:** selecione `EMRServerlessJobRole`. Se ela não aparecer,
+   recarregue a página; se continuar sumida, veja o
+   [troubleshooting](troubleshooting.md).
 4. **Script location:** `s3://SEU-BUCKET/scripts/job.py`.
 5. **Script arguments:** informe os dois argumentos, nesta ordem (entrada e saída):
    `["s3://SEU-BUCKET/raw/jogos.json","s3://SEU-BUCKET/out/"]`
