@@ -164,7 +164,7 @@ echo "Application: $APP_ID"
 6. Deixe o restante como padrão e clique em **Submit job run**.
 
 **Como saber que deu certo:** na aba **Job runs**, o estado passa por **Pending →
-Scheduled → Running → Success** (leva alguns minutos; boa parte é o
+Scheduled → Running → Success** (~3 min no teste real; boa parte é o
 provisionamento sob demanda).
 
 <details>
@@ -192,8 +192,10 @@ qualquer outra ferramenta (Athena, Glue) pode ler.
 **No console:** abra o [Amazon S3](https://console.aws.amazon.com/s3/), entre no
 seu bucket e na pasta `out/`.
 
-**Como saber que deu certo:** há arquivos `part-*.parquet` (comprimidos com gzip)
-dentro de `out/`.
+**Como saber que deu certo:** há um `_SUCCESS` e arquivos `part-*.gz.parquet`
+(comprimidos com gzip, ~1 KB) dentro de `out/`. Se quiser conferir o conteúdo, o
+topo do ranking de gols em casa é Manchester City FC 43, Liverpool FC 42 e
+Newcastle United FC 40.
 
 <details>
 <summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>

@@ -43,6 +43,12 @@ com o passo, o erro e um print.
   veja `stdout`/`stderr` do driver lá. Sem destino de log, o diagnóstico fica
   limitado ao `stateDetails` do `get-job-run`.
 
+## "must be in of the following statuses [CREATED, STOPPED]" ao apagar a Application
+
+- Depois de um job, a Application fica **Started** (ela só para sozinha após ~15
+  min ociosa). Clique em **Actions > Stop**, espere **Stopped** e então
+  **Delete**. No terminal, o script da Limpeza já faz `stop-application` e espera.
+
 ## Tenho medo de custo esquecido
 
 - O EMR Serverless **não deixa cluster ocioso cobrando** — a cobrança é por

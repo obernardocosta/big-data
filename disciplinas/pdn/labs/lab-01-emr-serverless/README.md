@@ -54,14 +54,17 @@ time). O dado é baixado do nosso repo de dados (**data**), uma cópia exata da 
 
 ## Tempo estimado
 
-**2h35**: ~5 min de demo ao vivo do instrutor + ~2h30 de prática no console (é o
-lab principal da Aula 1; inclui pré-requisitos). Os scripts AWS CLI (recolhidos
+**1h25**: ~5 min de demo ao vivo do instrutor + ~1h20 de prática no console (é o
+lab principal da Aula 1; inclui pré-requisitos). O job em si leva **~3 min**
+(boa parte é o provisionamento sob demanda). Os scripts AWS CLI (recolhidos
 em cada passo) servem para acelerar se o tempo apertar.
 
 ## Resultado esperado
 
 Um job PySpark concluído (`SUCCESS`) numa Application EMR Serverless, com a saída
-gravada no S3 e as dependências Python resolvidas.
+gravada no S3 e as dependências Python resolvidas. A saída é o total de gols em
+casa por time (dados reais 2024/25): no topo, **Manchester City FC 43**,
+**Liverpool FC 42** e **Newcastle United FC 40**.
 
 ## Ponto de parada seguro
 
@@ -77,7 +80,8 @@ Não fica recurso ocioso cobrando, mas limpe mesmo assim. **Atenção:** a Appli
 
 1. [Amazon EMR](https://console.aws.amazon.com/emr/) > **EMR Serverless**: abra a
    Application `lab-pdn-emrs`, cancele jobs em andamento (**Job runs**), clique em
-   **Actions > Stop** e, depois de parada, **Actions > Delete**.
+   **Actions > Stop** e espere o estado **Stopped** (a AWS não deixa apagar uma
+   Application **Started**); só então **Actions > Delete**.
 2. [Amazon S3](https://console.aws.amazon.com/s3/): selecione o seu bucket, clique
    em **Empty** e depois em **Delete**.
 3. [IAM](https://console.aws.amazon.com/iam/) > **Roles**: apague a
@@ -87,12 +91,20 @@ Não fica recurso ocioso cobrando, mas limpe mesmo assim. **Atenção:** a Appli
 <summary>⚡ Prefere o terminal (AWS CLI)? Clique para ver o script</summary>
 
 ```bash
-# pare/cancele jobs e remova a Application (nao fica recurso ocioso, mas limpe)
-aws emr-serverless list-applications \
-  --query 'applications[?name==`lab-pdn-emrs`].id' --output text
-aws emr-serverless delete-application --application-id <APP_ID>
-aws s3 rm s3://SEU-BUCKET/ --recursive
-# remova a RuntimeRole do lab se nao for reutilizar
+# a Application precisa estar STOPPED (ou CREATED) para ser apagada: depois de
+# um job ela fica STARTED. Pare, espere e so entao apague.
+APP_ID=$(aws emr-serverless list-applications \
+  --query 'applications[?name==`lab-pdn-emrs`].id' --output text)
+aws emr-serverless stop-application --application-id "$APP_ID"
+while [ "$(aws emr-serverless get-application --application-id "$APP_ID" \
+  --query application.state --output text)" != "STOPPED" ]; do sleep 5; done
+aws emr-serverless delete-application --application-id "$APP_ID"
+
+aws s3 rb "s3://$BUCKET" --force   # esvazia e apaga o bucket
+# remova a RuntimeRole do lab se nao for reutilizar (ela serve ao Lab B)
+# aws iam detach-role-policy --role-name EMRServerlessJobRole \
+#   --policy-arn arn:aws:iam::aws:policy/AmazonS3FullAccess
+# aws iam delete-role --role-name EMRServerlessJobRole
 ```
 
 </details>
