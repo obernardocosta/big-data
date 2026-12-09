@@ -242,6 +242,6 @@ explicando RuntimeRole enquanto espera.
 - Seu Lab A (EMR Serverless) está **completo** — e a Application será reusada no
   Spark do Lab B, no sábado.
 
-### Próxima aula (quinta): **Machine Learning na AWS com SageMaker**.
+### Próxima aula (quinta): **Streaming na AWS** (Kinesis + Firehose).
 
 <!-- Retome os 4 objetivos do início e confirme um a um com a turma. -->
