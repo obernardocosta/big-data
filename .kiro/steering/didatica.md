@@ -116,6 +116,13 @@ permitir (ex.: Workflow Studio do Step Functions). Etapa que não ensina o
 conceito da aula (ex.: versionar o JSON no Git no Lab 08) fica de fora: polui o lab. Desafio extra vale **1 ponto extra** apresentado na aula seguinte,
 dito de forma explícita no slide e no README do lab.
 
+## Slide do aluno não fala de logística da aula
+
+Frase como "a teoria foi curta para deixar o sábado leve" é logística do
+instrutor e soa mal para o aluno (PDN Aula 1). No slide, a abertura do lab diz
+**por que fazer** em termos do conceito; gestão de tempo vai nas notas
+(`<!-- -->`) e na agenda.
+
 ## Separação visual dos slides
 
 Capas (aula, lab, trabalho final) e mudanças de assunto são escuras; o conteúdo

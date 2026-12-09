@@ -17,6 +17,8 @@ Confirme a data exata de entrega e o canal (Classroom) com a turma.
 
 ## Trabalho final: o que fazer
 
+<div class="text-sm">
+
 - Cada grupo recebe **um clube** da Premier League 2024/25 pela matrícula do 1º integrante:
   `python3 tools/trabalho/trabalho.py clube <matricula>`
 - **Parte 1 (batch):** job PySpark no **EMR Serverless** com 6 respostas sobre o clube (é o Lab A).
@@ -32,6 +34,8 @@ Confirme a data exata de entrega e o canal (Classroom) com a turma.
 | **Custo** | US$ 1 a 2 se limpar no mesmo dia |
 
 Enunciado completo e critérios: [`avaliacao/trabalho.md`](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/avaliacao/trabalho.md)
+
+</div>
 
 ---
 

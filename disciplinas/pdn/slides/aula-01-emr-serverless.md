@@ -185,8 +185,9 @@ routeAlias: lab-a
 
 ## Lab A — EMR Serverless (concluímos hoje)
 
-A teoria foi curta de propósito: temos tempo para **fechar o Lab A hoje** e
-deixar o sábado leve.
+**Por que fazer:** ver na prática o que a teoria mostrou. Você roda Spark **sem
+subir cluster**, a permissão é do **job** (RuntimeRole) e você paga só enquanto o
+job roda.
 
 - Criar a **Application** e a **RuntimeRole**.
 - Submeter o **job PySpark** sobre dados reais e ver `SUCCESS`.
