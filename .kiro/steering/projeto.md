@@ -98,13 +98,9 @@ _fonte/     -> PDFs originais exportados dos Slides (referência, fora do build)
   Testado de verdade (step ETL `COMPLETED`, cluster `TERMINATED` sozinho em ~7 min).
   O passo 5b (cluster interativo + SSH) saiu: pouco ganho e muito atrito; o lab
   ficou só no job transient (45 min).
-
-## Pendências (lembrar o instrutor)
-
-- **PDN, antes de preparar a próxima turma:** o Lab A (EMR Serverless) ainda usa
-  `emr-7.1.0`. Perguntar ao instrutor se passa para `emr-spark-8.0.0`, como o
-  Lab 06 da GDBD. No 8.x não há EMRFS (S3A) e o ANSI SQL vem ligado; retestar o
-  job antes. Ao abrir qualquer tarefa da PDN, **lembre o instrutor deste ponto**.
+- **2026-12**: PDN Lab A (EMR Serverless) também passou para **`emr-spark-8.0.0`**
+  (pendência resolvida). Testado: job `SUCCESS` em ~3 min, saída certa (City 43,
+  Liverpool 42) e Limpeza ok.
 
 ## Boas práticas de Git (várias sessões ao mesmo tempo)
 

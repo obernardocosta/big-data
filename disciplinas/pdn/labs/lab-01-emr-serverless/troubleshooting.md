@@ -34,7 +34,7 @@ com o passo, o erro e um print.
 
 ## "ValidationException: release label"
 
-- Use um `--release-label` válido (ex.: `emr-7.1.0`). Versões muito antigas ou
+- Use um `--release-label` válido (ex.: `emr-spark-8.0.0`). Versões muito antigas ou
   inexistentes são recusadas. Consulte as versões disponíveis na região.
 
 ## Como ver os logs do job

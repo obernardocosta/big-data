@@ -127,7 +127,7 @@ capacidade só é alocada quando um job roda.
    aceite a criação padrão e continue).
 2. Clique em **Create application**.
 3. **Name:** `lab-pdn-emrs` · **Type:** **Spark** · **Release version:**
-   `emr-7.1.0`.
+   `emr-spark-8.0.0`.
 4. Em **Application setup options**, mantenha **Use default settings for batch jobs
    only** (ou equivalente, dependendo da versão do console).
 5. Clique em **Create application** (ou **Create and start application**).
@@ -141,7 +141,7 @@ estado **Created** (ou **Started**). Anote o **Application ID**.
 ```bash
 APP_ID=$(aws emr-serverless create-application \
   --name "lab-pdn-emrs" --type "SPARK" \
-  --release-label "emr-7.1.0" \
+  --release-label "emr-spark-8.0.0" \
   --region "$REGION" --query 'applicationId' --output text)
 echo "Application: $APP_ID"
 ```
