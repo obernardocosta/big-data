@@ -75,7 +75,9 @@ nada ficou. Lições do Lab 08:
   porque a Application fica `STARTED` depois do job (precisa `stop` + esperar
   `STOPPED`). Confira também que o tempo do README bate com a agenda.
 - **S3 Select foi encerrado** para contas novas ("The specified method is not
-  allowed"). Para o aluno conferir um arquivo no S3, use o **Athena**.
+  allowed"). Para o aluno só **conferir** um Parquet, o instrutor prefere baixar o
+  arquivo e abrir no [Parquet Reader](https://parquetreader.com), sem Athena
+  (menos trabalho). Athena só quando a consulta é o conceito do lab.
 - O Workflow Studio cria state machines novas em **JSONata** (campo `Arguments`,
   expressões `{% %}`) e nem sempre deixa trocar para JSONPath. Lab de Step
   Functions usa **JSONata**; nada de `Parameters`/`ResultPath`/`.$`.

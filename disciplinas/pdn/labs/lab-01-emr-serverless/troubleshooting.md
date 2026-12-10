@@ -63,7 +63,8 @@ com o passo, o erro e um print.
 ## "The specified method is not allowed against this resource" ao abrir o Parquet no S3
 
 - É o **S3 Select** ("Query with S3 Select"), que a AWS encerrou para contas
-  novas. Não é erro do job. Confira o conteúdo pelo **Athena** (passo 5).
+  novas. Não é erro do job. Baixe o `part-...parquet` e abra no
+  [Parquet Reader](https://parquetreader.com) (passo 5).
 
 ## Tenho medo de custo esquecido
 

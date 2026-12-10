@@ -197,26 +197,14 @@ seu bucket e na pasta `out/`.
 
 > **Não use o "Query with S3 Select"** do console do S3: a AWS encerrou o S3
 > Select para contas novas e ele responde *"The specified method is not allowed
-> against this resource"*. Para ver o conteúdo, use o Athena (abaixo).
+> against this resource"*.
 
-**Conferir o conteúdo no Athena (opcional, ~2 min):** abra o
-[Amazon Athena](https://console.aws.amazon.com/athena/) > **Query editor**. Se
-for o primeiro uso, em **Settings > Manage** informe **Location of query result**
-= `s3://SEU-BUCKET/athena-results/` e **Save**. Rode **uma consulta por vez**,
-trocando `SEU-BUCKET`:
+**Conferir o conteúdo (opcional, ~1 min):** no S3, selecione o arquivo
+`part-...gz.parquet` e clique em **Download**. Abra o arquivo no
+[Parquet Reader](https://parquetreader.com) (arraste o arquivo para a página).
 
-```sql
-CREATE EXTERNAL TABLE default.lab_pdn_gols_casa (mandante string, gols_em_casa bigint)
-STORED AS PARQUET LOCATION 's3://SEU-BUCKET/out/';
-```
-
-```sql
-SELECT * FROM default.lab_pdn_gols_casa ORDER BY gols_em_casa DESC LIMIT 5;
-```
-
-**Resultado esperado:** Manchester City FC 43, Liverpool FC 42, Newcastle United
-FC 40 no topo. (Ao terminar, `DROP TABLE default.lab_pdn_gols_casa;` remove só a
-tabela do catálogo, não os dados.)
+**Resultado esperado:** a tabela tem as colunas `mandante` e `gols_em_casa`; no
+topo, Manchester City FC 43, Liverpool FC 42 e Newcastle United FC 40.
 
 <details>
 <summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
