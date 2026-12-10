@@ -23,7 +23,7 @@ Confirme a data exata de entrega e o canal (Classroom) com a turma.
   `python3 tools/trabalho/trabalho.py clube <matricula>`
 - **Parte 1 (batch):** job PySpark no **EMR Serverless** com 6 respostas sobre o clube (é o Lab A).
 - **Parte 2 (streaming):** os jogos do clube por **Kinesis → Firehose → S3** (é o Lab B).
-- **Parte 3 (ADR):** uma decisão de arquitetura **com custo** na [AWS Pricing Calculator](https://calculator.aws/).
+- **Parte 3 (ADR):** uma decisão de arquitetura **com custo** na [AWS Pricing Calculator](https://calculator.aws/). ADR (*Architecture Decision Record*) = registro de uma decisão em 1 página: contexto, alternativas, custo e por que escolheu.
 - **Bônus opcional (+1,0):** treino no **SageMaker**, sem endpoint ligado.
 
 | | |

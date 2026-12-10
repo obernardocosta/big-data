@@ -77,8 +77,11 @@ aparece no S3 na hora**.
 
 ### Parte 3 — ADR: a decisão de arquitetura
 
-Escolha **um** dos cenários e escreva o `adr.md` (máximo de uma página, modelo no
-`trabalho-modelo/`):
+Um **ADR** (*Architecture Decision Record*) é um registro curto de uma decisão de
+arquitetura: o contexto, as alternativas consideradas, o custo de cada uma e por
+que você escolheu uma delas. Serve para alguém entender, meses depois, por que o
+sistema ficou assim. Escolha **um** dos cenários e escreva o `adr.md` (máximo de
+uma página, modelo no `trabalho-modelo/`):
 
 - **Cenário A:** o job da Parte 1 passa a processar **50 GB por dia**. EMR
   Serverless ou cluster EMR transient?

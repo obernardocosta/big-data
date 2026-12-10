@@ -56,7 +56,7 @@ Vale **100% da nota**. **Individual ou em grupo de até 3**, você escolhe.
 
 - Cada grupo recebe **um clube** da Premier League (pela matrícula).
 - **Batch** no EMR Serverless + **streaming** com Kinesis e Firehose, na **sua conta AWS**.
-- Defende uma **decisão de arquitetura com custo** (ADR + Pricing Calculator).
+- Defende uma **decisão de arquitetura com custo** num ADR (*Architecture Decision Record*: contexto, alternativas, custo e decisão, em 1 página) + Pricing Calculator.
 - **SageMaker é opcional** (+1,0 de bônus).
 - Presença e participação **não entram na nota**; os **labs são o treino** (Lab A = Parte 1, Lab B = Parte 2). Aprovação com nota **≥ 6,0**.
 - Prazo: **15 dias corridos após a última aula**. Custo: US$ 1 a 2 se limpar no mesmo dia.
