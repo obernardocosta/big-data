@@ -205,7 +205,7 @@ PY
 python3 -m venv .venv
 source .venv/bin/activate
 pip install boto3 --quiet
-python produtor.py "$STREAM"   # ~2 min: 380 eventos, 1 a cada 0,2 s
+python produtor.py "$STREAM"   # ~1,5 a 2 min: 380 eventos (testado no CloudShell, Python 3.13)
 ```
 
 **Como saber que deu certo:** o terminal imprime `20 eventos enviados...`,
