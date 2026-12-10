@@ -191,11 +191,10 @@ job roda.
 
 - Criar a **Application** e a **RuntimeRole**.
 - Submeter o **job PySpark** sobre dados reais e ver `SUCCESS`.
-- Fazer também o **lab de dependências Python** (empacotar e usar uma lib).
+- **Desafio extra (1 ponto extra):** empacotar uma **lib Python** e usá-la num job (`Success`), apresentando na próxima aula.
 
 **Timebox hoje:** ~1h25 (5 min de demo + ~1h20 de prática). **Ponto de parada
-seguro:** job PySpark em `SUCCESS` (o de dependências pode virar casa, mas tente
-fechar hoje).
+seguro:** job PySpark em `SUCCESS` (o desafio de dependências é opcional).
 
 Dados: [repo `data`](https://github.com/obernardocosta/data/tree/main/football/premier-league/2024-25) (cópia do openfootball, Premier League 2024/25).
 

@@ -39,7 +39,7 @@ com o passo, o erro e um print.
 
 ## O job falha por falta de uma lib Python
 
-- É o ponto do passo 6. Empacote as dependências (virtualenv + `venv-pack`) e
+- É o desafio do passo 6 (opcional, ponto extra). Empacote as dependências (virtualenv + `venv-pack`) e
   referencie via `--archives`/`spark.archives`, ou use `--py-files`. Siga o
   exemplo **Python Dependencies** em `emr-serverless-samples`.
 

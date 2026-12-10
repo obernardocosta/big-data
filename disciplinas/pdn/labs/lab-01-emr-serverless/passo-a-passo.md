@@ -215,7 +215,11 @@ aws s3 ls "s3://$BUCKET/out/" --recursive
 
 </details>
 
-## 6. (Obrigatório 2) Dependências Python
+## 6. (Opcional · desafio de ponto extra) Dependências Python
+
+> **Desafio extra (1 ponto extra):** quem conseguir **empacotar uma lib Python** e
+> rodar um job que a importe, terminando em **Success**, e **apresentar na próxima
+> aula** ganha 1 ponto extra. Não é obrigatório para concluir o lab.
 
 **Porquê:** jobs reais usam libs que não vêm no runtime. O padrão é empacotar um
 **virtualenv** (`--archives` com `venv-pack`) ou usar `--py-files`.
@@ -230,7 +234,8 @@ rodado no terminal ou no [AWS CloudShell](https://us-east-1.console.aws.amazon.c
   `--archives`/`spark.archives`. No console, essa referência entra em **Submit
   job run > Spark properties** (ou **Job configuration**, dependendo da versão).
 
-**Como saber que deu certo:** o job que importa a lib termina em **Success**.
+**Como saber que acertou o desafio:** o job que importa a lib termina em
+**Success**. Apresente o comando de empacotamento e o job na próxima aula.
 
 ## 7. (Extra) Hive query no EMR Serverless
 

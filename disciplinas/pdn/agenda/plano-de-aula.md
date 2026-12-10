@@ -94,14 +94,14 @@ tudo", a estratégia é **avançar os labs nas noturnas**, que têm folga:
 | 0:35–1:15 | EMR Serverless: Application → Job, **RuntimeRole por job** |
 | 1:15–1:35 | Preço e TCO — quando vale |
 | 1:35–1:50 | **Intervalo** |
-| 1:50–3:20 | **Lab A** — EMR Serverless (5 min de demo + ~1h20 de prática; job PySpark + dependências) |
+| 1:50–3:20 | **Lab A** — EMR Serverless (5 min de demo + ~1h20 de prática; job PySpark; dependências = desafio de ponto extra) |
 | 3:20–3:30 | Fechamento + o que vem (streaming na quinta) |
 
 Ponto de parada seguro do Lab A: job PySpark em `SUCCESS`.
 
 > **Gestão de tempo:** a teoria de EMR Serverless é curta — aproveite a folga da
-> noturna para **concluir o Lab A hoje** (incluindo o lab de dependências
-> Python), e não só "submeter o job". Isso tira carga do sábado, que já é cheio.
+> noturna para **concluir o Lab A hoje**. O lab de dependências Python virou
+> **desafio opcional de 1 ponto extra** (apresentar na aula seguinte).
 
 ## Aula 2 — Streaming na AWS (quinta · 18h30–22h · ~3h30)
 

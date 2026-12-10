@@ -4,15 +4,15 @@
 
 Na Aula 1 vimos que o **EMR Serverless** roda Spark **sem** você gerenciar
 cluster: a abstração vira recurso (vCPU/RAM) e cada job tem sua **RuntimeRole**.
-Neste lab você cria uma **Application**, submete um **job PySpark** com suas
-**dependências Python** e observa o modelo serverless na prática — o passo
+Neste lab você cria uma **Application**, submete um **job PySpark** e observa o
+modelo serverless na prática — o passo
 natural depois do EMR tradicional da GDBD.
 
 ## O que você aprende aqui
 
 - Criar uma **Application** EMR Serverless (tipo Spark).
 - Submeter um **job run** com uma **RuntimeRole** por job (menor privilégio).
-- Empacotar e enviar **dependências Python** para o job.
+- (Desafio extra, 1 ponto extra) Empacotar e enviar **dependências Python** para o job.
 - (Extra) Rodar uma **Hive query** no EMR Serverless.
 
 ## Como este lab funciona
@@ -62,14 +62,14 @@ em cada passo) servem para acelerar se o tempo apertar.
 ## Resultado esperado
 
 Um job PySpark concluído (`SUCCESS`) numa Application EMR Serverless, com a saída
-gravada no S3 e as dependências Python resolvidas. A saída é o total de gols em
+gravada no S3. A saída é o total de gols em
 casa por time (dados reais 2024/25): no topo, **Manchester City FC 43**,
 **Liverpool FC 42** e **Newcastle United FC 40**.
 
 ## Ponto de parada seguro
 
-Se o tempo acabar, pare com o **PySpark job obrigatório** concluído. O lab de
-**Python Dependencies** e o **extra de Hive** podem virar demonstração.
+Se o tempo acabar, pare com o **job PySpark** concluído. O **desafio de
+dependências Python** (ponto extra) e o **extra de Hive** são opcionais.
 
 ## Limpeza
 
