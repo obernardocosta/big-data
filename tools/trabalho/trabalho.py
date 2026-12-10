@@ -183,7 +183,7 @@ def checar(pasta, disc, jogos):
                           and c.get("escolhida") in ("a", "b"), 0.5))
         b = (e.get("bonus") or {}).get("sagemaker") if isinstance(e.get("bonus"), dict) else None
         itens.append(Item("bonus", "SageMaker (opcional): treino informado e endpoint removido",
-                          isinstance(b, dict) and texto_ok(b.get("training_job")) and b.get("endpoint_removido") is True, 1.0))
+                          isinstance(b, dict) and texto_ok(b.get("training_job")) and b.get("endpoint_removido") is True, 2.0))
     return e, itens, clube
 
 # ------------------------------------------------------------------ CLI

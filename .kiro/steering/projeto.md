@@ -71,7 +71,7 @@ _fonte/     -> PDFs originais exportados dos Slides (referência, fora do build)
   privado** (repo privado, ver decisão abaixo; este repo é público);
   `tools/trabalho` expõe só `clube` e `validar` para o aluno. GDBD = Data Lake
   do meu clube; PDN = Pipeline e custo do meu clube (EMR Serverless + Kinesis/
-  Firehose + ADR). **SageMaker é opcional** (bônus +1,0). Prazo: **15 dias corridos** após a
+  Firehose + ADR). **SageMaker é opcional** (bônus +2,0; em 2026-12 subiu de +1,0 para +2,0 para motivar quem consegue usar; não é obrigatório porque contas novas podem vir sem quota). Prazo: **15 dias corridos** após a
   última aula. O trabalho é o **último bloco de cada deck** (`trabalho-final.md`,
   `routeAlias: trabalho-final`) e tem link no sumário do site. Contas novas podem ter o Glue bloqueado: CTAS no Athena é rota aceita.
 - **2026-11**: **F5 em slide dava 404** no Pages. Solução: um único

@@ -17,7 +17,7 @@ privado (veja o fim deste arquivo).
 O **trabalho final** (100% da nota) é o **Pipeline e custo do meu clube**: batch no
 EMR Serverless + streaming com Kinesis/Firehose + um ADR de arquitetura com custo.
 Individual ou em grupo de até 3, na conta AWS do próprio aluno. SageMaker é
-**bônus opcional** (+1,0). Corrigido em boa parte por script (6,0 automáticos +
+**bônus opcional** (+2,0, não obrigatório porque contas novas podem não ter quota de SageMaker). Corrigido em boa parte por script (6,0 automáticos +
 4,0 por rubrica).
 
 - Enunciado para o aluno: [`trabalho.md`](trabalho.md)

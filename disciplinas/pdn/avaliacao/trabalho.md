@@ -94,14 +94,17 @@ e informe os custos mensais em `custo` no `entrega.json`. Escolha com argumentos
 além do preço (operação, elasticidade, latência) e diga **em que situação a
 decisão mudaria**.
 
-### Bônus opcional — SageMaker (+1,0)
+### Bônus opcional — SageMaker (+2,0)
 
 Rode o treino do [Lab C](https://github.com/obernardocosta/big-data/tree/main/disciplinas/pdn/labs/lab-03-sagemaker)
 na sua conta, usando **Batch Transform, não endpoint**. Informe o nome do treino
 em `bonus.sagemaker.training_job` e marque `endpoint_removido: true` confirmando
 que nenhum endpoint ficou ligado. Contas novas costumam ter **quota 0** para
 treino no SageMaker: peça o aumento no console com antecedência (pode levar horas).
-A nota do trabalho é limitada a 10,0.
+**Por que é bônus e não parte obrigatória:** como o SageMaker pode estar
+indisponível em contas novas (quota zerada até a AWS liberar), ninguém perde nota
+por não conseguir usá-lo. Quem conseguir ganha **+2,0**. A nota do trabalho é
+limitada a 10,0.
 
 ## O que entregar
 
@@ -135,7 +138,7 @@ python3 tools/trabalho/trabalho.py validar minha-entrega --disciplina pdn
 | Premissas e custos coerentes com a Calculator | 1,0 | instrutor |
 | README conecta o trabalho ao conteúdo (por que gerenciado, RuntimeRole, buffering) | 1,0 | instrutor |
 | Limpeza feita e entrega organizada | 0,5 | instrutor |
-| Bônus SageMaker | +1,0 | automático (teto de 10,0) |
+| Bônus SageMaker | +2,0 | automático (teto de 10,0) |
 
 ## Limpeza (obrigatória)
 
