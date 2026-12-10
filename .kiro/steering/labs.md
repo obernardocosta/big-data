@@ -144,6 +144,9 @@ Todo `passo-a-passo.md` segue este formato (piloto: GDBD Lab 01):
 3. **Exceção**: passos de preparação sem equivalente simples no console (gerar
    CSV, política IAM longa, esperar cluster) mantêm o **script como caminho
    principal**, dizendo por quê.
+   **Criar role de serviço** entra nessa exceção quando o console trava (PDN Lab A:
+   o use case do serviço some e a policy não anexa). Script idempotente
+   (`get-role || create-role`) + "como saber" pela aba **Trust relationships**.
 4. **Fim do passo a passo**: seção "Encontrou um problema neste lab?" com link
    para abrir issue (template `problema-no-lab.yml`, label `lab`).
 5. As instruções de console vêm da documentação oficial da AWS e **precisam ser

@@ -216,7 +216,7 @@ Ver .kiro/steering/labs.md.
 **O que o instrutor vai fazer, passo a passo, no console:**
 
 1. **S3:** abrir o bucket já preparado e mostrar `raw/jogos.json` e `scripts/job.py`.
-2. **IAM > Roles:** mostrar a **RuntimeRole** `EMRServerlessJobRole` (trust em `emr-serverless.amazonaws.com`) e explicar "role por job".
+2. **CloudShell:** criar a **RuntimeRole** `EMRServerlessJobRole` pelo script do passo 2 e mostrar em **IAM > Roles** a trust em `emr-serverless.amazonaws.com` ("role por job").
 3. **EMR > EMR Serverless > Create application:** criar `lab-pdn-emrs` (Spark, `emr-spark-8.0.0`, configurações padrão).
 4. **Submit job run:** escolher a RuntimeRole, apontar o script do S3 e passar os dois argumentos (entrada e saída).
 5. **Acompanhar** o job: Pending → Scheduled → Running → Success.

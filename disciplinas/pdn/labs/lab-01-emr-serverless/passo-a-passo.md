@@ -5,7 +5,8 @@
 > 1. Assista à **demo ao vivo** do instrutor (ele faz os passos 3 a 5 uma vez).
 > 2. Repita você mesmo **no console da AWS**, seguindo as instruções de cada passo.
 > 3. Travou ou está sem tempo? Cada passo tem um bloco **"Prefere o terminal?"**
->    (recolhido) com o mesmo passo em **AWS CLI**. Clique para abrir.
+>    (recolhido) com o mesmo passo em **AWS CLI**. Clique para abrir. Os passos 1
+>    e 2 (preparação e role) usam o script como caminho principal.
 >
 > ⚠️ **Aviso:** a AWS muda nomes de menus e botões com frequência. Se algo não
 > estiver exatamente como descrito, procure pelo **objetivo** do passo, use o
@@ -82,22 +83,11 @@ abra o seu bucket e veja `raw/jogos.json` e `scripts/job.py`.
 **Porquê:** no EMR Serverless a permissão é do **job**, não do cluster. Esta role
 é assumida pelo serviço para rodar **este** job — menor privilégio.
 
-**No console:**
-
-1. Abra o [IAM](https://console.aws.amazon.com/iam/) e vá em **Roles > Create role**.
-2. **Trusted entity type:** **AWS service**. Em **Use case**, escolha
-   **EMR Serverless** (ou, se não aparecer, **Custom trust policy** com o
-   principal `emr-serverless.amazonaws.com`, como no script abaixo). Avance.
-3. Em **Add permissions**, busque e marque `AmazonS3FullAccess`. Avance.
-   (No lab é prático; em produção você restringiria ao bucket.)
-4. **Role name:** `EMRServerlessJobRole`. Clique em **Create role**.
-
-**Como saber que deu certo:** a role `EMRServerlessJobRole` aparece em **Roles**,
-com a policy `AmazonS3FullAccess` e a relação de confiança com
-`emr-serverless.amazonaws.com`.
-
-<details>
-<summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
+Pelo console este passo trava com frequência (o *use case* "EMR Serverless" nem
+sempre aparece e a tela de permissões não deixa anexar a policy). Por isso aqui o
+**script é o caminho principal**: rode no
+[AWS CloudShell](https://us-east-1.console.aws.amazon.com/cloudshell/home?region=us-east-1)
+(ou no seu terminal, com as variáveis do início definidas):
 
 ```bash
 cat > trust-emrs.json <<'JSON'
@@ -107,13 +97,21 @@ cat > trust-emrs.json <<'JSON'
     "Action": "sts:AssumeRole" }] }
 JSON
 
-aws iam create-role --role-name "$RUNTIME_ROLE" \
-  --assume-role-policy-document file://trust-emrs.json
-aws iam attach-role-policy --role-name "$RUNTIME_ROLE" \
+# cria a role (se ja existir, so segue) e da acesso ao S3
+aws iam get-role --role-name EMRServerlessJobRole >/dev/null 2>&1 \
+  || aws iam create-role --role-name EMRServerlessJobRole \
+       --assume-role-policy-document file://trust-emrs.json
+aws iam attach-role-policy --role-name EMRServerlessJobRole \
   --policy-arn arn:aws:iam::aws:policy/AmazonS3FullAccess
 ```
 
-</details>
+(Usar `AmazonS3FullAccess` é prático no lab; em produção você restringiria ao
+bucket.)
+
+**Como saber que deu certo:** no [IAM](https://console.aws.amazon.com/iam/) >
+**Roles**, a `EMRServerlessJobRole` aparece com a policy `AmazonS3FullAccess` e,
+na aba **Trust relationships**, o principal `emr-serverless.amazonaws.com`. É
+essa confiança que faz a role aparecer em **Runtime role** no passo 4.
 
 ## 3. Criar a Application (ainda sem custo relevante)
 
