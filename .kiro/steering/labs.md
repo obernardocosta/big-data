@@ -74,6 +74,11 @@ nada ficou. Lições do Lab 08:
 - A **Limpeza também é testada**: no PDN Lab A o `delete-application` falhava
   porque a Application fica `STARTED` depois do job (precisa `stop` + esperar
   `STOPPED`). Confira também que o tempo do README bate com a agenda.
+- **Validar pelo navegador:** o login no console sai das credenciais temporárias via
+  `signin.aws.amazon.com/federation` (getSigninToken); o preview do T3 abre a URL
+  longa com `window.location`. Foi assim que se achou, no PDN Lab B: seção de
+  buffer **recolhida**, nome do Firehose **pré-preenchido** e o erro "unable to
+  assume role" na 1ª tentativa (clicar Create de novo).
 - **S3 Select foi encerrado** para contas novas ("The specified method is not
   allowed"). Para o aluno só **conferir** um Parquet, o instrutor prefere baixar o
   arquivo e abrir no [Parquet Reader](https://parquetreader.com), sem Athena

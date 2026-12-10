@@ -43,7 +43,8 @@ Data Lake para dados em tempo real.
 1. Abra o [Amazon S3](https://console.aws.amazon.com/s3/) e clique em **Create bucket**.
 2. Em **Bucket name**, use o nome que você anotou (ex.: `pdn-lab02-seunome-1234`).
 3. Em **AWS Region**, confirme `US East (N. Virginia) us-east-1`.
-4. Deixe o restante como padrão e clique em **Create bucket**.
+4. Em **Bucket namespace**, deixe **Global namespace** (o padrão). Deixe o restante
+   como padrão e clique em **Create bucket**.
 
 **Como saber que deu certo:** o bucket aparece na lista de buckets do S3.
 
@@ -65,8 +66,10 @@ aws s3 mb "s3://$BUCKET" --region "$REGION"
 1. Abra o [Amazon Kinesis](https://console.aws.amazon.com/kinesis/) e, em
    **Data streams** (ou **Kinesis Data Streams**), clique em **Create data stream**.
 2. **Data stream name:** `lab-pdn-stream`.
-3. **Capacity mode:** **Provisioned**, com **Provisioned shards** = `1`
-   (o modo *On-demand* também funciona, mas o custo é menos previsível no lab).
+3. **Capacity mode:** o console vem em **On-demand**; troque para **Provisioned**,
+   com **Provisioned shards** = `1` (On-demand também funciona, mas o custo é menos
+   previsível no lab). Deixe **Record distribution strategy** e **Maximum record
+   size** no padrão.
 4. Clique em **Create data stream**.
 
 **Como saber que deu certo:** o stream aparece com status **Active** (leva
@@ -95,19 +98,29 @@ tamanho/tempo) e entrega os eventos como arquivos. Zero código de consumo.
 1. Abra o [Amazon Data Firehose](https://console.aws.amazon.com/firehose/)
    (antigo Kinesis Data Firehose) e clique em **Create Firehose stream**.
 2. **Source:** **Amazon Kinesis Data Streams** · **Destination:** **Amazon S3**.
-3. Em **Source settings**, clique em **Browse** e escolha o stream `lab-pdn-stream`.
-4. **Firehose stream name:** `lab-pdn-firehose`.
+3. **Firehose stream name:** o console sugere um nome (`KDS-S3-...`); **apague e
+   digite** `lab-pdn-firehose`.
+4. Em **Source settings**, clique em **Browse** e escolha o stream `lab-pdn-stream`.
 5. Em **Destination settings**, escolha o seu bucket (**Browse**) e, em **S3 bucket
-   prefix**, informe `eventos/`.
-6. Em **Buffer hints, compression and encryption** (ou **Buffer hints**), ajuste
-   **Buffer size** = `1` MiB e **Buffer interval** = `60` segundos.
+   prefix**, informe `eventos/`. Deixe **New line delimiter** e **Dynamic
+   partitioning** em *Not enabled* (o produtor já manda um evento por linha).
+6. Clique na seção recolhida **Buffer hints, compression, file extension and
+   encryption** para **abri-la** e ajuste **Buffer size** = `1` MiB e **Buffer
+   interval** = `60` segundos (o padrão é 5 MiB / 300 s: com ele os arquivos só
+   aparecem depois de 5 minutos).
 7. Em **Advanced settings > Service access**, deixe **Create or update IAM role**
    (o console cria a role com permissão de ler o stream e gravar no S3). Isso
    substitui a `FirehoseLabRole` do script.
 8. Clique em **Create Firehose stream**.
 
+> **Deu "Your Firehose stream was not created ... unable to assume role"?** É
+> normal na primeira tentativa: o console acabou de criar a role e o IAM leva
+> alguns segundos para propagar. **Espere ~15 s e clique em Create Firehose stream
+> de novo** (os campos continuam preenchidos). No teste real, a 2ª tentativa
+> funcionou.
+
 **Como saber que deu certo:** o Firehose `lab-pdn-firehose` aparece com status
-**Active**, com a fonte apontando para `lab-pdn-stream`.
+**Active** (leva ~1 min), com a fonte apontando para `lab-pdn-stream`.
 
 <details>
 <summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>

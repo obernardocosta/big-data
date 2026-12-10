@@ -3,11 +3,18 @@
 Não achou seu erro aqui? [Abra uma issue](https://github.com/obernardocosta/big-data/issues/new?template=problema-no-lab.yml&title=%5BPDN+Lab+02%5D+&labels=lab)
 com o passo, o erro e um print.
 
-## "Firehose is unable to assume role" ao criar o Firehose
+## "Your Firehose stream was not created ... Firehose is unable to assume role"
 
-- A role acabou de ser criada e ainda não propagou no IAM (leva alguns
-  segundos). Espere ~15 s e rode o `create-delivery-stream` de novo. O
-  `passo-a-passo.md` já tem um `sleep 15` antes dele.
+- Acontece na **1ª tentativa pelo console**: ele cria a role
+  `KinesisFirehoseServiceRole-...` e já tenta usá-la antes de o IAM propagar.
+  Espere ~15 s e clique em **Create Firehose stream** de novo (visto no teste
+  real; a 2ª tentativa funciona). Pelo script, o `sleep 15` antes do
+  `create-delivery-stream` cuida disso; se ainda falhar, rode-o de novo.
+
+## Os arquivos demoram ~5 min para aparecer no S3
+
+- O **Buffer interval** ficou no padrão (300 s). A seção **Buffer hints...** vem
+  **recolhida** no console: abra-a e use 1 MiB / 60 s (passo 3, item 6).
 
 ## O Spark Streaming (passo 6) falha com "does not support Complete output mode"
 

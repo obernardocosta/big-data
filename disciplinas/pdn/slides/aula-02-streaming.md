@@ -228,7 +228,7 @@ não cria o stream). Ver .kiro/steering/labs.md.
 
 1. **S3:** mostrar o bucket de destino já criado (vazio, ainda sem `eventos/`).
 2. **Kinesis > Data streams > Create data stream:** criar `lab-pdn-stream` com **1 shard** (provisionado) e explicar o shard como unidade de capacidade.
-3. **Amazon Data Firehose > Create Firehose stream:** fonte = Kinesis Data Streams (`lab-pdn-stream`), destino = S3, prefixo `eventos/`, buffer de 1 MiB / 60 s.
+3. **Amazon Data Firehose > Create Firehose stream:** fonte = Kinesis Data Streams (`lab-pdn-stream`), destino = S3, prefixo `eventos/`, **abrir a seção recolhida** de buffer e pôr 1 MiB / 60 s. Se der "unable to assume role", clicar em Create de novo.
 4. **Terminal/CloudShell:** rodar o **produtor** (já preparado) e mostrar os eventos sendo enviados.
 5. **Kinesis > Monitoring:** ver os registros entrando no stream.
 6. **S3:** depois do buffer (~60 s), abrir `eventos/AAAA/MM/DD/HH/` e inspecionar um arquivo.

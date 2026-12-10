@@ -60,9 +60,10 @@ partida por vez), simulando tempo real a partir de dados abertos e recentes.
 
 ## Tempo estimado
 
-Início na **Aula 2** (Kinesis + Firehose → S3). A parte **Spark** fecha no
-**sábado** (Aula 3), reusando o EMR Serverless do Lab A. Total ~1h35: ~5 min de
-demo ao vivo do instrutor + ~1h30 de prática.
+- **Aula 2:** ~1h05 (~5 min de demo ao vivo + ~1h de prática) para Kinesis +
+  Firehose → S3. O produtor leva ~2 min e os arquivos aparecem no S3 ~1 min depois.
+- **Sábado (Aula 3):** ~40 min para a parte **Spark**, reusando o EMR Serverless do
+  Lab A.
 
 ## Resultado esperado
 
@@ -89,9 +90,10 @@ demo ao vivo do instrutor + ~1h30 de prática.
    em **Empty** e depois em **Delete**.
 4. A Application EMR Serverless é a do Lab A (apague lá, se não for reusar; veja a
    [Limpeza do PDN Lab 01](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-01-emr-serverless/README.md#limpeza)).
-5. (Opcional) [IAM](https://console.aws.amazon.com/iam/) > **Roles**: apague a role
-   que o console criou para o Firehose (nome começa com `KinesisFirehoseServiceRole`)
-   ou a `FirehoseLabRole`, se usou o script.
+5. [IAM](https://console.aws.amazon.com/iam/) > **Roles**: apague a role que o
+   console criou para o Firehose (nome começa com `KinesisFirehoseServiceRole-lab-pdn`)
+   ou a `FirehoseLabRole`, se usou o script. Em **Policies**, apague também a
+   `KinesisFirehoseServicePolicy-lab-pdn-...` que o console criou junto.
 
 <details>
 <summary>⚡ Prefere o terminal (AWS CLI)? Clique para ver o script</summary>
@@ -99,7 +101,18 @@ demo ao vivo do instrutor + ~1h30 de prática.
 ```bash
 aws firehose delete-delivery-stream --delivery-stream-name lab-pdn-firehose
 aws kinesis delete-stream --stream-name lab-pdn-stream --enforce-consumer-deletion
-aws s3 rm s3://SEU-BUCKET/ --recursive
+aws s3 rb "s3://$BUCKET" --force        # esvazia e apaga o bucket
+
+# role criada pelo script do passo 3
+aws iam detach-role-policy --role-name FirehoseLabRole \
+  --policy-arn arn:aws:iam::aws:policy/AmazonS3FullAccess
+aws iam detach-role-policy --role-name FirehoseLabRole \
+  --policy-arn arn:aws:iam::aws:policy/AmazonKinesisReadOnlyAccess
+aws iam delete-role --role-name FirehoseLabRole
+
+# confira que nada ficou (as duas listas devem vir vazias)
+aws kinesis list-streams --query StreamNames
+aws firehose list-delivery-streams --query DeliveryStreamNames
 # a Application EMR Serverless é a do Lab A (apague lá, se não for reusar)
 ```
 
