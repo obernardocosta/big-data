@@ -60,6 +60,11 @@ com o passo, o erro e um print.
   min ociosa). Clique em **Actions > Stop**, espere **Stopped** e então
   **Delete**. No terminal, o script da Limpeza já faz `stop-application` e espera.
 
+## "The specified method is not allowed against this resource" ao abrir o Parquet no S3
+
+- É o **S3 Select** ("Query with S3 Select"), que a AWS encerrou para contas
+  novas. Não é erro do job. Confira o conteúdo pelo **Athena** (passo 5).
+
 ## Tenho medo de custo esquecido
 
 - O EMR Serverless **não deixa cluster ocioso cobrando** — a cobrança é por
