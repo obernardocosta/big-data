@@ -227,6 +227,10 @@ Kinesis, abra o stream > aba **Monitoring** para ver o gráfico de
    eventos JSON que o produtor enviou, um por linha.
 
 **Como saber que deu certo:** há arquivos dentro de `eventos/AAAA/MM/DD/HH/`.
+O número de arquivos **não é fixo**: o Firehose fecha um arquivo a cada 60 s (ou
+1 MiB), então depende de quanto tempo o produtor rodou. Nos testes deram **3
+arquivos** (~30 KB, ~30 KB e um menor, às vezes em duas pastas de hora). O que é
+fixo é o total de **eventos: 380** (um por linha, somando todos os arquivos).
 Se ainda não aparecem, é *buffering*, não erro: espere mais um minuto e atualize.
 
 <details>
@@ -234,8 +238,10 @@ Se ainda não aparecem, é *buffering*, não erro: espere mais um minuto e atual
 
 ```bash
 sleep 90
-aws s3 ls "s3://$BUCKET/eventos/" --recursive
-# baixe um arquivo e inspecione: sao os eventos JSON que o produtor enviou
+aws s3 ls "s3://$BUCKET/eventos/" --recursive    # ~3 arquivos (varia)
+
+# conta os eventos em todos os arquivos: deve dar 380
+aws s3 cp "s3://$BUCKET/eventos/" ev/ --recursive --quiet && cat ev/*/*/*/*/* | wc -l
 ```
 
 </details>
