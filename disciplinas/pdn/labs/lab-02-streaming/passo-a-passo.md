@@ -267,7 +267,10 @@ from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import StructType, StringType, LongType, DoubleType
 
 entrada, saida, chk = sys.argv[1], sys.argv[2], sys.argv[3]
-spark = SparkSession.builder.appName("pdn-spark-streaming").getOrCreate()
+spark = (SparkSession.builder.appName("pdn-spark-streaming")
+         # 4 particoes (padrao 200): micro-batches rapidos para um placar pequeno
+         .config("spark.sql.shuffle.partitions", "4")
+         .getOrCreate())
 
 schema = (StructType()
     .add("rodada", StringType()).add("data", StringType())
@@ -289,16 +292,20 @@ agg = stream.groupBy("mandante").agg(F.sum("gols_mandante").alias("gols_em_casa"
 # foreachBatch resolve: a cada micro-batch, regrava o placar completo.
 def grava_placar(batch_df, batch_id):
     print(f"micro-batch {batch_id}: {batch_df.count()} times")
-    batch_df.write.mode("overwrite").parquet(saida)
+    # coalesce(1): 1 arquivo so (sem isso o Spark grava ~20 arquivos pequenos)
+    batch_df.coalesce(1).write.mode("overwrite").parquet(saida)
 
+# availableNow: processa TODOS os arquivos que ja estao no S3, em micro-batches
+# (1 arquivo por batch, pelo maxFilesPerTrigger) e PARA sozinho ao terminar.
+# Em producao usaria trigger(processingTime="30 seconds") e o job ficaria no ar
+# lendo cada arquivo novo que o Firehose grava.
 query = (agg.writeStream
          .outputMode("complete")
          .foreachBatch(grava_placar)
          .option("checkpointLocation", chk)
-         .trigger(processingTime="30 seconds")
+         .trigger(availableNow=True)
          .start())
-query.awaitTermination(180)        # roda ~3 min para o lab e encerra
-query.stop()
+query.awaitTermination()
 PY
 aws s3 cp stream_job.py "s3://$BUCKET/scripts/stream_job.py"
 
@@ -315,7 +322,7 @@ RUN_ID=$(aws emr-serverless start-job-run \
   --job-driver "{\"sparkSubmit\":{\"entryPoint\":\"s3://$BUCKET/scripts/stream_job.py\",\"entryPointArguments\":[\"s3://$BUCKET/eventos/\",\"s3://$BUCKET/agregados/\",\"s3://$BUCKET/checkpoint/\"]}}" \
   --query 'jobRunId' --output text)
 
-# PENDING -> SCHEDULED -> RUNNING (~3 min processando) -> SUCCESS
+# PENDING -> SCHEDULED -> RUNNING -> SUCCESS
 aws emr-serverless get-job-run --application-id "$APP_ID" --job-run-id "$RUN_ID" \
   --query 'jobRun.state'
 ```
@@ -340,8 +347,18 @@ aws s3 ls "s3://$BUCKET/agregados/" --recursive
 
 </details>
 
-**Como saber que deu certo:** o job termina em **Success** (~3 min) e há arquivos
-Parquet em `agregados/` (gols em casa por time).
+**Como saber que deu certo:** o job termina em **Success** (~2 a 3 min no total,
+quase tudo para subir; o processamento leva menos de 1 min). No S3:
+
+- `checkpoint/commits/` tem um arquivo por micro-batch (`0`, `1`, `2`...): **um por
+  arquivo** que o Firehose gravou (com 3 arquivos em `eventos/`, 3 micro-batches).
+- `agregados/` tem **um** `part-...parquet`: o placar final. Baixe e abra no
+  [Parquet Reader](https://parquetreader.com): **20 times**, com Manchester City FC
+  43, Liverpool FC 42 e Newcastle United FC 40 no topo.
+
+> **Quer rodar de novo?** Apague antes `checkpoint/` e `agregados/`
+> (`aws s3 rm "s3://$BUCKET/checkpoint/" --recursive` e o mesmo para `agregados/`).
+> Senão o Spark lembra que já leu os arquivos e não processa nada.
 
 ## Limpeza
 
