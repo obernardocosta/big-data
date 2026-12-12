@@ -2,7 +2,7 @@
 
 ## Por que estamos fazendo isso
 
-Na Aula 2 vimos que o **SageMaker** transforma cada dor de infra de ML
+Na teoria desta aula (Aula 3) vimos que o **SageMaker** transforma cada dor de infra de ML
 (servidor, GPU, API, monitoração) em um recurso gerenciado (Notebook, Training
 Job, Model Registry, Endpoint). Neste lab você percorre o ciclo de ponta a
 ponta: **manipular os dados → treinar o modelo → fazer o deploy**.
@@ -49,15 +49,39 @@ reais da Premier League 2024/25. Tudo roda no
 
 ## Tempo estimado
 
-**1h35**: ~5 min de demo ao vivo do instrutor + ~1h30 de prática. O notebook leva
-~25 min de relógio (teste real), quase tudo esperando máquinas: notebook ~5 min,
-treino ~3 min, endpoint ~3 min, Batch Transform ~5 min.
+**1h35**: ~5 min de demo ao vivo do instrutor + ~1h30 de prática. No teste real
+de ponta a ponta (console + JupyterLab, 2026-12-12), a parte de máquina levou
+~17 min, quase tudo espera:
+
+| Etapa | Tempo medido |
+|---|---|
+| Notebook instance `Pending → InService` | ~5 min |
+| Training Job (`Starting → Downloading → Training → Completed`) | ~3 min |
+| Endpoint serverless `Creating → InService` | ~3 min |
+| Batch Transform (80 jogos) | ~5 min |
+| Limpeza (célula 4) | segundos |
+
+O resto do tempo é para ler o porquê de cada etapa, acompanhar no console e
+discutir o resultado.
 
 ## Resultado esperado
 
 Um modelo treinado no SageMaker (Training Job **Completed**), servido por um
 **Endpoint** que devolve a probabilidade de vitória do mandante e por um **Batch
 Transform** que prevê os 80 jogos de teste (acurácia ~57% no teste real).
+
+Saídas do teste real, para você comparar com as suas:
+
+| Célula | Saída esperada |
+|---|---|
+| 0. Configuração | `bucket: pdn-lab03-<seunome>-<conta> \| role: ...SageMakerExecutionRole` |
+| 1a | `380 jogos` |
+| 1b | `0: 225`, `1: 155` (o mandante venceu 155 jogos) |
+| 1c | `treino: 300 \| teste: 80` |
+| 2 | `Completed - Completed` e `modelo: s3://.../model.tar.gz` |
+| 3b | `P(mandante vence) = 0.07 \| resultado real = 0.0` |
+| 3c | `acurácia no teste: 57% \| chutar sempre 'não vence': 59%` |
+| 4 | `endpoints ainda ativos: nenhum` |
 
 ## Ponto de parada seguro
 
@@ -69,15 +93,19 @@ ocioso).
 
 **O Endpoint é o que mais cobra: apague primeiro.** Depois, o restante.
 
+Se você rodou a **célula 4** do notebook, os itens 1 a 3 abaixo já foram feitos:
+só confira que as listas estão vazias e siga para os itens 4 e 5.
+
 **No console** ([Amazon SageMaker](https://console.aws.amazon.com/sagemaker/)):
 
 1. **Inference > Endpoints:** selecione o Endpoint e clique em **Actions > Delete**
    (ou **Delete**). Confirme que a lista ficou vazia.
 2. **Inference > Endpoint configurations:** apague a configuração do endpoint.
 3. **Inference > Models:** apague o modelo.
-4. **Notebooks** (ou **Studio**): se criou uma Notebook Instance, selecione e use
-   **Actions > Stop** (e, se não for mais usar, **Delete**). Se usou Studio, pare
-   os apps/espaços em execução.
+4. **Applications and IDEs > Notebooks:** selecione a `labc-seunome`, use
+   **Actions > Stop**, espere o status **Stopped** (~1 a 2 min) e então
+   **Actions > Delete**. A notebook instance cobra por hora enquanto está
+   **InService**, mesmo sem uso.
 5. [Amazon S3](https://console.aws.amazon.com/s3/): selecione o seu bucket, clique
    em **Empty** e depois em **Delete**. No modo turma, apague só a sua pasta
    (`$ALUNO/`) dentro do bucket da turma.

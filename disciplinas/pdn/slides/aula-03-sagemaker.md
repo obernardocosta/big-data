@@ -180,7 +180,7 @@ treina nem cria endpoint). Ver .kiro/steering/labs.md.
 
 **O que o instrutor vai fazer, passo a passo:**
 
-1. **SageMaker AI > Notebooks > Create notebook instance:** `ml.t3.medium`, role `SageMakerExecutionRole`; **Open JupyterLab** e **Upload** do notebook do lab.
+1. **SageMaker AI > Notebooks > Create notebook instance:** `ml.t3.medium`, role `SageMakerExecutionRole`; **Open JupyterLab** e **File > Open from URL…** com o notebook do lab.
 2. **Células 1a–1c (engenharia de dados):** mostrar o JSON bruto, as features "só com jogos anteriores" e o `input/` no S3.
 3. **Célula 2 (treino):** disparar o Training Job e acompanhar em **Training > Training jobs** até **Completed**.
 4. **Células 3a–3b (endpoint):** publicar o endpoint serverless (**Inference > Endpoints**) e perguntar a probabilidade de vitória.

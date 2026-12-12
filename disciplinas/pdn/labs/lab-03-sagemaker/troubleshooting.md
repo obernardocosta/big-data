@@ -34,10 +34,14 @@ com o passo, o erro e um print.
 
 ## O notebook não abre / kernel não conecta
 
-- **Como subir o notebook:** baixe o
+- **Como trazer o notebook:** no JupyterLab, **File > Open from URL…** com a URL
+  `https://raw.githubusercontent.com/obernardocosta/big-data/main/disciplinas/pdn/labs/lab-03-sagemaker/notebook/lab-c-sagemaker.ipynb`
+  (testado: abre e já salva o arquivo). Plano B: baixe o
   [`lab-c-sagemaker.ipynb`](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-03-sagemaker/notebook/lab-c-sagemaker.ipynb)
-  (botão **Download raw file**), abra o JupyterLab da sua notebook instance e
-  use o botão **Upload files** (seta para cima) na barra lateral.
+  (**Download raw file**) e envie com **Upload Files** (seta para cima, no painel
+  de arquivos).
+- **A aba do JupyterLab travou depois de parar a instância:** é esperado; feche a
+  aba e volte ao console do SageMaker.
 - **Kernel:** escolha `conda_python3`. Outro kernel pode não ter `boto3`/`pandas`.
 - **"ResourceLimitExceeded" ao criar a notebook instance:** a quota de
   `ml.t3.medium for notebook instance usage` está em 0. Peça em

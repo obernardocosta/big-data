@@ -106,8 +106,11 @@ Um comando por bloco ```sql, numerado e nomeado, com o aviso "rode uma por vez".
 ## Lab de serviço baseado em notebook (ex.: SageMaker)
 
 - O notebook (`.ipynb`) fica versionado em `labs/<lab>/notebook/`, com link
-  clicável no passo a passo e no slide; o aluno faz upload dele, nunca digita
-  código do zero.
+  clicável no passo a passo e no slide; o aluno nunca digita código do zero.
+  Caminho principal: no JupyterLab, **File > Open from URL…** com a URL raw do
+  GitHub (abre e já salva); upload do arquivo baixado é o plano B.
+- O passo a passo traz a **saída esperada de cada célula** (do teste real) e o
+  tempo medido de cada espera de máquina.
 - Cada etapa do lab é uma célula (ou grupo) nomeada no notebook e na tabela de
   etapas do passo a passo (dados → treino → inferência → limpeza).
 - O **tipo de problema** (classificação, regressão…) e a pergunta de negócio

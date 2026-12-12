@@ -21,8 +21,9 @@
 (`us-east-1`)**, confira no canto superior direito. Console do serviço:
 [Amazon SageMaker](https://console.aws.amazon.com/sagemaker/).
 
-O lab segue o **notebook do lab** (passos 2 a 6), testado de ponta a ponta em
-2026-12 (~25 min de relógio, a maior parte esperando máquinas subirem).
+O lab segue o **notebook do lab** (passos 2 a 6), testado de ponta a ponta no
+console e no JupyterLab em 2026-12-12: ~5 min para a notebook instance ficar
+pronta + ~12 min rodando o notebook inteiro (a maior parte é espera de máquina).
 
 ## Modo turma (conta do instrutor) — use este se recebeu usuário e senha
 
@@ -93,6 +94,7 @@ artefatos de modelo no S3. É ela que o Training Job e o Endpoint assumem.
 <summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
 
 ```bash
+# bucket: só para o Plano B (no caminho do notebook, a 1a célula cria o seu)
 aws s3 mb "s3://$BUCKET" --region "$REGION"
 
 cat > trust-sm.json <<'JSON'
@@ -141,23 +143,41 @@ máquinas grandes (treino e deploy) sem administrar servidor.
 **No console:**
 
 1. Abra o [Amazon SageMaker AI](https://console.aws.amazon.com/sagemaker/home?region=us-east-1)
-   e, no menu lateral, vá em **Notebooks** (ou **Applications and IDEs >
-   Notebooks**) > **Create notebook instance**.
-2. **Notebook instance name:** `labc-seunome` · **Notebook instance type:**
-   `ml.t3.medium` (a menor; o treino pesado roda em outra máquina).
-3. **IAM role:** escolha **Enter a custom IAM role ARN** (ou *Use existing role*)
-   e use a `SageMakerExecutionRole` do passo 1. Deixe o resto padrão e clique em
+   e, no menu lateral, vá em **Applications and IDEs > Notebooks** >
    **Create notebook instance**.
-4. Espere o status **InService** (~5 min) e clique em **Open JupyterLab**.
-5. Baixe o notebook do lab: abra [este link](https://raw.githubusercontent.com/obernardocosta/big-data/main/disciplinas/pdn/labs/lab-03-sagemaker/notebook/lab-c-sagemaker.ipynb), salve como
-   `lab-c-sagemaker.ipynb` (**Salvar como…** no navegador). No JupyterLab, clique
-   em **Upload** (seta para cima, no painel de arquivos) e envie o arquivo.
-6. Abra o notebook e, se pedir kernel, escolha **conda_python3**.
+2. **Notebook instance name:** `labc-seunome` · **Notebook instance type:**
+   `ml.t3.medium` (já vem selecionado; é a menor, o treino pesado roda em outra
+   máquina). **Platform identifier:** deixe o padrão (*Amazon Linux 2023,
+   Jupyter Lab 4*).
+3. **Permissions and encryption > IAM role:** escolha `SageMakerExecutionRole`
+   (a role do passo 1; se ela já existe, o console costuma trazê-la
+   selecionada). Deixe o resto padrão e clique em **Create notebook instance**
+   (no fim da página).
+4. Espere o status sair de **Pending** para **InService** (~5 min; o botão de
+   atualizar da lista mostra o novo status) e clique em **Open JupyterLab**. Ele
+   abre numa aba nova.
+5. **Traga o notebook do lab:** no JupyterLab, menu **File > Open from URL…**,
+   cole a URL abaixo e clique em **Open**. O notebook abre e já fica salvo no
+   painel de arquivos da esquerda.
 
-**Como saber que deu certo:** o notebook abre e a 1ª célula (**0.
-Configuração**), ao rodar com **Shift+Enter**, imprime `bucket: pdn-lab03-...` e
-`role: ...SageMakerExecutionRole`. Antes de rodar, troque `ALUNO = "pdn"` pelo seu
-nome.
+   ```
+   https://raw.githubusercontent.com/obernardocosta/big-data/main/disciplinas/pdn/labs/lab-03-sagemaker/notebook/lab-c-sagemaker.ipynb
+   ```
+
+   Não funcionou? Baixe o arquivo pelo [link do notebook](https://raw.githubusercontent.com/obernardocosta/big-data/main/disciplinas/pdn/labs/lab-03-sagemaker/notebook/lab-c-sagemaker.ipynb)
+   (**Salvar como…** `lab-c-sagemaker.ipynb`) e envie com o botão **Upload
+   Files** (seta para cima, no painel de arquivos).
+6. O kernel **conda_python3** é escolhido sozinho (canto superior direito do
+   notebook). Se aparecer **No Kernel**, clique ali e escolha **conda_python3**.
+7. Na 1ª célula, troque `ALUNO = "pdn"` pelo seu nome (minúsculas, sem espaço
+   nem acento, ex.: `"maria"`): ele vira o prefixo do bucket e dos jobs.
+
+**Como rodar:** célula por célula com **Shift+Enter** (recomendado: você lê o
+porquê de cada etapa). Sem tempo? **Run > Run All Cells** roda tudo em ~12 min,
+inclusive a limpeza do fim. Enquanto uma célula roda, o número dela vira `[*]`.
+
+**Como saber que deu certo:** a 1ª célula (**0. Configuração**) imprime
+`bucket: pdn-lab03-<seunome>-<conta> | role: arn:aws:iam::<conta>:role/SageMakerExecutionRole`.
 
 ## 3. Etapa 1: engenharia de dados (células 1a a 1c)
 
@@ -170,8 +190,10 @@ resultado (vazamento de dados).
 features e o rótulo `vitoria_mandante`) e **1c** (300 jogos de treino, 80 de
 teste, em CSV sem cabeçalho e com o rótulo na 1ª coluna, como o XGBoost espera).
 
-**Como saber que deu certo:** a 1b mostra `0: 225` e `1: 155` (o mandante venceu
-155 dos 380 jogos) e a 1c lista `input/test/test.csv` e `input/train/train.csv`.
+**Como saber que deu certo:** a 1a imprime `380 jogos` (o 1º é Manchester United
+FC 1 x 0 Fulham FC, em 2024-08-16), a 1b mostra `0: 225` e `1: 155` (o mandante
+venceu 155 dos 380 jogos) e a 1c imprime `treino: 300 | teste: 80` e lista
+`input/test/test.csv` e `input/train/train.csv`.
 No [S3](https://console.aws.amazon.com/s3/), o seu bucket tem a pasta `input/`.
 
 ## 4. Etapa 2: treino (Training Job)
@@ -208,7 +230,9 @@ cobra parado) e **Batch Transform** (prevê um arquivo inteiro e desliga sozinho
 
 **Como saber que deu certo:** a 3b imprime algo como `P(mandante vence) = 0.07 |
 resultado real = 0.0` e a 3c imprime `acurácia no teste: 57% | chutar sempre 'não
-vence': 59%` (valores do teste real).
+vence': 59%` (valores do teste real) e, logo abaixo, a linha
+`trabalho final (bonus.sagemaker): "training_job": ..., "transform_job": ..., "acuracia_teste": 0.57`,
+pronta para copiar no `entrega.json` de quem fizer o bônus do trabalho final.
 
 > **Para discutir com a turma:** a acurácia fica perto de "chutar sempre a classe
 > mais comum". O lab prova a **infraestrutura** (preparar, treinar, servir);
