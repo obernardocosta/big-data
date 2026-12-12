@@ -354,7 +354,7 @@ quase tudo para subir; o processamento leva menos de 1 min). No S3:
   arquivo** que o Firehose gravou (com 3 arquivos em `eventos/`, 3 micro-batches).
 - `agregados/` tem **um** `part-...parquet`: o placar final. Baixe e abra no
   [Parquet Reader](https://parquetreader.com): **20 times**, com Manchester City FC
-  43, Liverpool FC 42 e Newcastle United FC 40 no topo.
+  43 e Liverpool FC 42 no topo (Newcastle e Brentford empatam com 40).
 
 > **Quer rodar de novo?** Apague antes `checkpoint/` e `agregados/`
 > (`aws s3 rm "s3://$BUCKET/checkpoint/" --recursive` e o mesmo para `agregados/`).
