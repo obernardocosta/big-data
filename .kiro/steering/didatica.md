@@ -151,3 +151,4 @@ página →". Dê um `routeAlias` ao slide do vídeo (ex.: `nielsen`) para abrir
 ## Idioma
 
 Todo material voltado ao aluno é em português do Brasil.
+As respostas do agente ao instrutor também são em português do Brasil.
