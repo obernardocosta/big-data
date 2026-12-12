@@ -77,3 +77,12 @@ Dois slides: diagrama grande; depois diagrama pequeno (TB) à esquerda e a tabel
 ## Conferir o visual no deck inteiro
 
 Exporte `index.md` (tema `seriph`, o mesmo do site), não só a aula: o tema padrão tem fonte menor e esconde cortes. Roteiro e demo em `<div class="text-sm">`; dica de tempo para o instrutor vai nas notas. Ver `didatica.md`, item 12.
+
+## Código em slide
+
+- Use trecho **real e testado** do lab (resumido com `...`), nunca código inventado
+  que contradiga o notebook. Código só ilustrativo diz isso no título.
+- Destaque por clique (` ```python {1-3|5-8} `) para explicar parte por parte, e
+  uma linha **Na prática:** dizendo onde acompanhar no console.
+- Confira no PNG: linha longa de código vaza pela direita (quebre a linha); o
+  export mostra o último clique, com o resto esmaecido.

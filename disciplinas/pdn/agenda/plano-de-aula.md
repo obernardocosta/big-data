@@ -126,7 +126,7 @@ Ponto de parada seguro do Lab B: eventos chegando no S3 via Firehose.
 | Tempo | Bloco |
 |---|---|
 | 0:00–0:30 | Chegada: dúvidas / terminar pendências das Aulas 1–2 |
-| 0:30–1:45 | **SageMaker**: notebook → Training Job → deploy (Batch vs Endpoint) |
+| 0:30–1:45 | **SageMaker**: notebook → Training Job → deploy (Batch vs Endpoint), o código de cada etapa do Lab C e as bibliotecas que dá para usar |
 | 1:45–2:00 | **Intervalo** |
 | 2:00–3:35 | **Lab C** — SageMaker (5 min de demo + ~1h30 de prática) |
 | 3:35–4:15 | **Spark Structured Streaming** do Lab B (fecha o streaming) |

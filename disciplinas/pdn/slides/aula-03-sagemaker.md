@@ -115,6 +115,192 @@ flowchart LR
 ### Escolha por **latência e custo**. Não precisa de tempo real? Use Batch.
 
 ---
+
+## O fluxo no notebook do Lab C
+
+<div class="text-sm">
+
+Pergunta (**classificação binária**): o mandante vai vencer? Cada etapa do ML vira
+uma célula do [notebook do lab](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-03-sagemaker/notebook/lab-c-sagemaker.ipynb), e cada uma tem um lugar no console para acompanhar.
+
+| # | Etapa | Célula | O código faz | Onde acompanhar na prática |
+|---|---|---|---|---|
+| 1 | **Engenharia de dados** | 1a–1c | JSON → features → CSV de treino/teste | [S3](https://console.aws.amazon.com/s3/) > seu bucket > `input/` |
+| 2 | **Treino** | 2 | `create_training_job` (XGBoost) | SageMaker AI > **Training > Training jobs** |
+| 3 | **Deploy** | 3a–3c | modelo → endpoint serverless → Batch Transform | **Inference > Endpoints** e **Batch transform jobs** |
+| 4 | **Limpeza** | 4 | apaga endpoint, configuração e modelo | **Inference > Endpoints** vazio |
+
+Os próximos slides mostram o trecho principal de cada célula.
+
+</div>
+
+---
+
+## Etapa 1 · Engenharia de dados (células 1a–1c)
+
+```python {1-3|5-10|12-14}
+# 1a · dado bruto: 380 jogos reais da Premier League (JSON do repo data)
+bruto = json.load(urllib.request.urlopen(URL))
+jogos = pd.DataFrame(...)            # data, mandante, visitante, gols de cada lado
+
+# 1b · features: médias de gols SÓ com os jogos anteriores (sem vazamento)
+for j in jogos.itertuples():
+    linhas.append({"vitoria_mandante": int(j.gols_m > j.gols_v),   # rótulo 0/1
+                   "m_gols_pro": media(pro[m]), "m_gols_contra": media(contra[m]),
+                   "v_gols_pro": media(pro[v]), "v_gols_contra": media(contra[v])})
+    pro[m].append(j.gols_m)          # o jogo só entra no histórico DEPOIS
+
+# 1c · CSV sem cabeçalho e rótulo na 1ª coluna: o formato que o XGBoost exige
+sobe(dados.iloc[:300], "input/train/train.csv")                    # 300 jogos
+sobe(dados.iloc[300:], "input/test/test.csv", com_rotulo=False)    # 80 jogos
+```
+
+**Na prática:** o notebook imprime `380 jogos` e `treino: 300 | teste: 80`; no
+[S3](https://console.aws.amazon.com/s3/), o bucket `pdn-lab03-<seunome>-<conta>` ganha a pasta `input/`.
+
+---
+
+## Etapa 2 · Treino: o Training Job (célula 2)
+
+```python {1|2-4|5|6|7|8|all}
+IMAGE = "683313688378.dkr.ecr.us-east-1.amazonaws.com/sagemaker-xgboost:1.7-1"
+sm.create_training_job(
+    TrainingJobName=JOB, RoleArn=ROLE_ARN,
+    AlgorithmSpecification={"TrainingImage": IMAGE, "TrainingInputMode": "File"},
+    InputDataConfig=[{"ChannelName": "train", ..., "S3Uri": f"s3://{BUCKET}/input/train/"}],
+    OutputDataConfig={"S3OutputPath": f"s3://{BUCKET}/model/"},
+    ResourceConfig={"InstanceType": "ml.m5.large", "InstanceCount": 1, "VolumeSizeInGB": 5},
+    HyperParameters={"objective": "binary:logistic", "num_round": "50", "max_depth": "3"})
+```
+
+<div class="text-sm">
+
+- **Imagem:** o container do XGBoost que a AWS mantém. **Role:** quem lê e grava no S3.
+- **Entrada e saída:** o CSV de treino vem do S3 e o `model.tar.gz` volta para o S3.
+- **Máquina:** `ml.m5.large` existe **só durante o treino** (paga por segundo).
+- **Na prática:** **Training > Training jobs**: `Starting → Downloading → Training → Completed` (~3 min).
+
+</div>
+
+---
+
+## Etapa 3 · Deploy: endpoint e Batch Transform (células 3a–3c)
+
+```python {1-2|3-6|7-9|10-13}
+# 3a · modelo = imagem + artefato do treino
+sm.create_model(ModelName=MODELO, PrimaryContainer={"Image": IMAGE, "ModelDataUrl": ARTEFATO}, ...)
+# endpoint SERVERLESS: sobe sob demanda e não cobra parado
+sm.create_endpoint_config(EndpointConfigName=CFG, ProductionVariants=[{"ModelName": MODELO,
+    "ServerlessConfig": {"MemorySizeInMB": 2048, "MaxConcurrency": 1}, ...}])
+sm.create_endpoint(EndpointName=EP, EndpointConfigName=CFG)            # ~3 min até InService
+# 3b · tempo real: as 4 features de 1 jogo → probabilidade de o mandante vencer
+resp = smr.invoke_endpoint(EndpointName=EP, ContentType="text/csv", Body="1.2,1.5,1.8,0.9")
+# → 0.07
+# 3c · lote: os 80 jogos do S3 → S3; a máquina desliga sozinha no fim
+sm.create_transform_job(TransformJobName=f"{JOB}-batch", ModelName=MODELO,
+    TransformInput={... f"s3://{BUCKET}/input/test/"}, TransformOutput={... "batch-out/"},
+    TransformResources={"InstanceType": "ml.m5.large", "InstanceCount": 1})
+```
+
+**Na prática:** **Inference > Endpoints** (`Creating → InService`) e **Inference >
+Batch transform jobs** (~5 min). Resultado: acurácia de 57%, contra 59% de "chutar sempre 'não vence'".
+
+---
+
+## Etapa 4 · Limpeza (célula 4)
+
+```python
+sm.delete_endpoint(EndpointName=EP)              # o que mais cobra: primeiro
+sm.delete_endpoint_config(EndpointConfigName=CFG)
+sm.delete_model(ModelName=MODELO)
+# → endpoints ainda ativos: nenhum
+```
+
+<div class="text-sm">
+
+| Recurso do lab | Cobra parado? | Quem apaga |
+|---|---|---|
+| Training Job e Batch Transform | não: a máquina desliga sozinha no fim | ninguém |
+| Endpoint serverless (o do lab) | não cobra parado, mas fica na conta | célula 4 |
+| Endpoint provisionado (instância fixa) | **sim, por hora**: o vilão de custo | célula 4 |
+| Notebook instance | **sim, por hora** enquanto está InService | console: **Stop** → **Stopped** → **Delete** |
+| Bucket S3 | centavos por GB guardado | console: **Empty** → **Delete** |
+
+**Na prática:** a célula imprime `endpoints ainda ativos: nenhum` e **Inference > Endpoints** fica vazio.
+
+</div>
+
+---
+
+## Algoritmo pronto × sua biblioteca
+
+<div class="grid grid-cols-2 gap-6 text-sm">
+<div>
+
+**XGBoost do SageMaker (o que o lab usa)**
+
+```python
+# você só aponta a imagem pronta da AWS
+IMAGE = ".../sagemaker-xgboost:1.7-1"
+sm.create_training_job(
+  AlgorithmSpecification={"TrainingImage": IMAGE},
+  HyperParameters={"objective": "binary:logistic",
+                   "num_round": "50"}, ...)
+```
+
+- **Container:** da AWS, com o algoritmo dentro.
+- **Você escreve:** dados e hiperparâmetros.
+- **Dado:** no formato que o algoritmo exige
+  (CSV, rótulo na 1ª coluna).
+- **Inferência:** já vem pronta.
+
+</div>
+<div>
+
+**Scikit-learn (script mode, ilustrativo)**
+
+```python
+# train.py: roda DENTRO do container de sklearn
+df = pd.read_csv(os.environ["SM_CHANNEL_TRAIN"]
+                 + "/train.csv", header=None)
+m = LogisticRegression().fit(df.iloc[:, 1:], df[0])
+joblib.dump(m, os.environ["SM_MODEL_DIR"]
+                 + "/model.joblib")
+
+# no notebook (SageMaker Python SDK)
+est = SKLearn(entry_point="train.py",
+              framework_version="1.2-1", role=ROLE_ARN,
+              instance_type="ml.m5.large")
+est.fit({"train": f"s3://{BUCKET}/input/train/"})
+```
+
+- **Container:** da AWS, só com a biblioteca.
+- **Você escreve:** o script de treino (e o
+  `model_fn` para carregar o modelo na inferência).
+
+</div>
+</div>
+
+<div class="text-sm mt-2">
+
+A infraestrutura é a mesma nos dois: Training Job, artefato no S3, endpoint ou Batch Transform.
+
+</div>
+
+---
+
+## Quais bibliotecas posso usar no SageMaker?
+
+| Opção | O que é | Exemplos |
+|---|---|---|
+| **Algoritmo pronto** | a AWS mantém o container com o algoritmo; você passa dados e hiperparâmetros | [XGBoost](https://docs.aws.amazon.com/sagemaker/latest/dg/xgboost.html) (o do lab) e [outros algoritmos prontos](https://docs.aws.amazon.com/sagemaker/latest/dg/algos.html) |
+| **Framework (script mode)** | a AWS mantém o container com a biblioteca; você escreve o script | [Scikit-learn](https://docs.aws.amazon.com/sagemaker/latest/dg/sklearn.html), [PyTorch](https://docs.aws.amazon.com/sagemaker/latest/dg/pytorch.html), [TensorFlow](https://docs.aws.amazon.com/sagemaker/latest/dg/tf.html), [Hugging Face](https://docs.aws.amazon.com/sagemaker/latest/dg/hugging-face.html) ([lista completa](https://docs.aws.amazon.com/sagemaker/latest/dg/frameworks.html)) |
+| **Seu container** | você monta a imagem Docker com o que quiser | [Containers Docker no SageMaker](https://docs.aws.amazon.com/sagemaker/latest/dg/docker-containers.html) |
+
+> **Obs.:** o XGBoost do lab **não** é um container seu: é um algoritmo pronto da
+> AWS. Da 1ª à 3ª linha, você ganha liberdade e assume mais trabalho.
+
+---
 layout: center
 ---
 
