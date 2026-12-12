@@ -42,7 +42,7 @@ streaming, porque o Firehose é peça dos dois assuntos.
   Kinesis Data Stream → **dois consumos**: (1) Firehose → S3 (gerenciado, zero
   código) e (2) **Spark Structured Streaming** lendo o S3 que o Firehose gerou
   (micro-batches) → agregados. Mostra os dois padrões sobre o mesmo stream.
-- **Lab C — SageMaker:** treino (Training Job) + deploy (Batch vs Endpoint).
+- **Lab C — SageMaker:** notebook versionado; classificação "o mandante vence?": dados → Training Job → deploy (Endpoint serverless + Batch Transform) → limpeza.
 
 Cada lab tem README, passo-a-passo, `dry-run.sh` (read-only, sem custo) e
 troubleshooting. Todos têm custo real → destaque e **Limpeza** (o **Endpoint** do
