@@ -192,8 +192,9 @@ Labs A (EMR Serverless) e B (ingestão Kinesis→Firehose→S3) já foram feitos
 Aulas 1 e 2. Falta **uma** frente — a parte Spark do Lab B:
 
 - **Lab B — Spark Structured Streaming:** rodar, **no EMR Serverless do Lab A**,
-  o job que lê o `eventos/` do S3 (que o Firehose encheu) em **micro-batches** e
-  grava agregados. É o Spark Streaming de vocês, agora sobre dados da nuvem.
+  o job que lê o `eventos/` do S3 (que o Firehose encheu) em **micro-batches**
+  (um por arquivo) e grava o placar de gols em casa. É o Spark Streaming de vocês,
+  agora sobre dados da nuvem. O job leva ~2 a 3 min e para sozinho.
 
 > Quem tiver pendência do Lab A (ex.: dependências Python) usa os 30 min de
 > chegada para fechar — não é bloco planejado concorrente.

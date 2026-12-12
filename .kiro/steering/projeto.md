@@ -101,6 +101,9 @@ _fonte/     -> PDFs originais exportados dos Slides (referência, fora do build)
 - **2026-12**: PDN Lab A (EMR Serverless) também passou para **`emr-spark-8.0.0`**
   (pendência resolvida). Testado: job `SUCCESS` em ~3 min, saída certa (City 43,
   Liverpool 42) e Limpeza ok.
+- **2026-12**: PDN Aula 3 (sábado) **mantém** o bloco do Spark Structured Streaming
+  do Lab B (passo 6), por decisão do instrutor. Testado: usa `trigger(availableNow=True)`
+  (para sozinho; o antigo `awaitTermination(180)` cortava a gravação) e grava 1 arquivo.
 
 ## Boas práticas de Git (várias sessões ao mesmo tempo)
 

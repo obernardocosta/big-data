@@ -72,8 +72,15 @@ com o passo, o erro e um print.
 
 ## (Spark) O job encerra sozinho
 
-- É esperado: `awaitTermination(180)` roda ~3 min e para, para não deixar job de
-  streaming consumindo recurso. Para processar mais, aumente o valor.
+- É esperado: o `trigger(availableNow=True)` processa os arquivos que já estão em
+  `eventos/` (um micro-batch por arquivo) e **para sozinho**, para não deixar job
+  de streaming consumindo recurso. Chegaram arquivos novos depois? Rode o job de
+  novo **sem apagar** o `checkpoint/`: ele processa só os novos.
+
+## (Spark) O job deu Success mas não processou nada / `agregados/` vazio
+
+- O `checkpoint/` de uma rodada anterior marca os arquivos como já lidos. Para
+  recomeçar do zero, apague `checkpoint/` e `agregados/` e rode de novo.
 
 ## Tenho medo de custo esquecido
 
