@@ -175,3 +175,10 @@ Todo `passo-a-passo.md` segue este formato (piloto: GDBD Lab 01):
   absoluto para a seção: `[**Limpeza** do README deste lab](https://github.com/obernardocosta/big-data/blob/main/disciplinas/<disciplina>/labs/<lab>/README.md#limpeza)`.
 - **A Limpeza do README também é console primeiro**, com o script recolhido em
   `<details>`, igual aos passos.
+
+## Labs com notebook
+
+Lab cujo serviço é usado por notebook (ex.: SageMaker) tem o `.ipynb` versionado
+em `labs/<lab>/notebook/`, testado de ponta a ponta na AWS antes da aula, com a
+última célula de limpeza. O tipo de problema (classificação/regressão) e a
+pergunta de negócio aparecem no README, no slide e no enunciado do trabalho.

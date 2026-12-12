@@ -102,3 +102,15 @@ O lab cria todo recurso de que depende (ex.: `GlueCrawlerLabRole` com `get-role 
 ## SQL no Athena
 
 Um comando por bloco ```sql, numerado e nomeado, com o aviso "rode uma por vez". Ver `labs.md`.
+
+## Lab de serviço baseado em notebook (ex.: SageMaker)
+
+- O notebook (`.ipynb`) fica versionado em `labs/<lab>/notebook/`, com link
+  clicável no passo a passo e no slide; o aluno faz upload dele, nunca digita
+  código do zero.
+- Cada etapa do lab é uma célula (ou grupo) nomeada no notebook e na tabela de
+  etapas do passo a passo (dados → treino → inferência → limpeza).
+- O **tipo de problema** (classificação, regressão…) e a pergunta de negócio
+  ficam explícitos no README, no slide do lab e no trabalho final.
+- Prefira `boto3` + `pandas` ao SDK do serviço quando o SDK muda de versão com
+  frequência; a última célula limpa tudo que custa por hora.

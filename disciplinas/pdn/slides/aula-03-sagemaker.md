@@ -148,13 +148,23 @@ routeAlias: lab-c
 
 ## Lab C — SageMaker (agora)
 
-- Preparar execution role + dados; disparar um **Training Job**.
-- Fazer o **deploy**: **Batch Transform** (recomendado no lab) ou **Endpoint**.
-- **Parada segura:** Training Job concluído e modelo registrado.
+<div class="text-sm">
 
-**Tempo:** ~1h35 (5 min de demo + ~1h30 de prática).
+**Objetivo (classificação binária):** com o histórico dos dois times até a data
+do jogo, prever **se o mandante vai vencer**. Dados reais da Premier League 2024/25.
+
+| # | Etapa | Célula do [notebook](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-03-sagemaker/notebook/lab-c-sagemaker.ipynb) | Como saber que deu certo |
+|---|---|---|---|
+| 1 | **Engenharia de dados** | 1a–1c: jogos → features → treino/teste no S3 | `input/` no S3 (300 treino, 80 teste) |
+| 2 | **Treino** | 2: Training Job (XGBoost) | **Completed** e `model.tar.gz` no S3 |
+| 3 | **Deploy** | 3a–3c: Endpoint serverless + Batch Transform | probabilidade 0–1 e acurácia ~57% |
+| 4 | **Limpeza** | 4 + parar a notebook instance | `endpoints ainda ativos: nenhum` |
+
+**Tempo:** ~1h35 (5 min de demo + ~1h30). **Parada segura:** Training Job **Completed**.
 
 Instruções: [`labs/lab-03-sagemaker/`](https://github.com/obernardocosta/big-data/tree/main/disciplinas/pdn/labs/lab-03-sagemaker) · achou um problema? [abra uma issue](https://github.com/obernardocosta/big-data/issues/new?template=problema-no-lab.yml&title=%5BPDN+Lab+03%5D+&labels=lab)
+
+</div>
 
 <!--
 Instrutor: rode o dry-run.sh do Lab 03 ANTES da aula (credencial, região,
@@ -166,21 +176,26 @@ treina nem cria endpoint). Ver .kiro/steering/labs.md.
 
 ## Demo ao vivo — Lab C (PDN Lab 03) (instrutor)
 
-**O que o instrutor vai fazer, passo a passo, no console:**
+<div class="text-sm">
 
-1. **IAM > Roles:** mostrar a **execution role** do SageMaker (trust em `sagemaker.amazonaws.com`, acesso ao S3).
-2. **Notebook da turma:** abrir e executar as células de preparação, que gravam o dataset em `input/` no S3.
-3. **Estimator `fit()`:** disparar o **Training Job** e acompanhá-lo em **SageMaker > Training jobs** (InProgress → Completed).
-4. **S3:** abrir `model/` e ver o artefato `model.tar.gz`.
-5. **Deploy:** mostrar **Batch Transform** (recomendado) e, se der tempo, um **Endpoint** em **Inference > Endpoints**.
-6. **Limpeza ao vivo:** apagar o Endpoint e reforçar que ele cobra enquanto existir.
+**O que o instrutor vai fazer, passo a passo:**
 
-Depois da demo, **você repete** no console e no notebook seguindo o [passo a passo do Lab C](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-03-sagemaker/passo-a-passo.md). Há também um caminho todo por **script AWS CLI** (passo 5b) e scripts recolhidos nos demais passos.
+1. **SageMaker AI > Notebooks > Create notebook instance:** `ml.t3.medium`, role `SageMakerExecutionRole`; **Open JupyterLab** e **Upload** do notebook do lab.
+2. **Células 1a–1c (engenharia de dados):** mostrar o JSON bruto, as features "só com jogos anteriores" e o `input/` no S3.
+3. **Célula 2 (treino):** disparar o Training Job e acompanhar em **Training > Training jobs** até **Completed**.
+4. **Células 3a–3b (endpoint):** publicar o endpoint serverless (**Inference > Endpoints**) e perguntar a probabilidade de vitória.
+5. **Célula 3c (Batch Transform):** prever os 80 jogos e comparar a acurácia com o "chute".
+6. **Célula 4 (limpeza):** apagar endpoint e modelo; parar a notebook instance.
+
+Depois da demo, **você repete** seguindo o [passo a passo do Lab C](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-03-sagemaker/passo-a-passo.md). Sem notebook? O **Plano B** faz tudo por script.
+
+</div>
 
 <!--
 Antes da aula: rodar o dry-run.sh do Lab 03; conferir as quotas de SageMaker
-(Service Quotas) e preparar os usuários do modo turma; deixar o notebook aberto
-com o dataset já em input/ para a demo não gastar tempo. Se mostrar Endpoint,
+(Service Quotas). Crie a notebook instance da demo uns 10 min antes (leva ~5 min
+para ficar InService) e já rode as células 0 e 1. Notebook testado de ponta a
+ponta em 2026-12: treino ~3 min, endpoint ~3 min, batch ~5 min. Se mostrar Endpoint,
 use o serverless e apague-o ao fim da demo.
 -->
 

@@ -2,13 +2,12 @@
 
 > **Como usar este roteiro**
 >
-> 1. Assista à **demo ao vivo** do instrutor (ele mostra o ciclo no console do
->    SageMaker: Training Job e Endpoint/Batch Transform).
-> 2. Repita você mesmo **no console da AWS** e no **notebook da turma**,
->    seguindo as instruções de cada passo.
-> 3. Travou ou está sem tempo? Os passos com console têm um bloco **"Prefere o
->    terminal?"** (recolhido) com o mesmo passo em **AWS CLI**, e o **passo 5b**
->    refaz o ciclo inteiro por script.
+> 1. Assista à **demo ao vivo** do instrutor (ele roda o notebook e mostra cada
+>    etapa no console do SageMaker).
+> 2. Repita você mesmo: abra o **notebook do lab** no SageMaker (passo 2) e rode
+>    as células, acompanhando no **console**.
+> 3. Travou ou está sem tempo? O **Plano B** no fim refaz o ciclo inteiro por
+>    script, no CloudShell.
 >
 > ⚠️ **Aviso:** a AWS muda nomes de menus e botões com frequência. Se algo não
 > estiver exatamente como descrito, procure pelo **objetivo** do passo, use o
@@ -22,10 +21,8 @@
 (`us-east-1`)**, confira no canto superior direito. Console do serviço:
 [Amazon SageMaker](https://console.aws.amazon.com/sagemaker/).
 
-O lab segue o **notebook disponibilizado pela turma** (passos 2 a 5). O que o
-notebook faz com o SDK, você acompanha no **console do SageMaker**. Os comandos
-em script mostram o fluxo conceitual (via SDK/CLI) para quem quiser reproduzir
-fora do notebook.
+O lab segue o **notebook do lab** (passos 2 a 6), testado de ponta a ponta em
+2026-12 (~25 min de relógio, a maior parte esperando máquinas subirem).
 
 ## Modo turma (conta do instrutor) — use este se recebeu usuário e senha
 
@@ -53,7 +50,7 @@ echo "Aluno: $ALUNO | dados em s3://$BUCKET"
 ```
 
 4. **Pule** o bloco de variáveis abaixo e o passo 1 (o bucket e a role já
-   existem) e vá direto ao **passo 5b**. Use os nomes como estão: o `JOB`
+   existem) e vá direto ao **Plano B** (fim do roteiro). Use os nomes como estão: o `JOB`
    começa com o seu usuário, e é isso que a sua permissão exige.
 
 > Se aparecer `AccessDenied` / `not authorized`: confira se o nome do recurso
@@ -77,9 +74,8 @@ artefatos de modelo no S3. É ela que o Training Job e o Endpoint assumem.
 
 **No console:**
 
-1. Crie o bucket no [Amazon S3](https://console.aws.amazon.com/s3/) > **Create
-   bucket**, com o nome que você definiu em `BUCKET` (ex.:
-   `pdn-lab03-seunome-1234`), região `us-east-1`, restante padrão.
+1. **Bucket:** não precisa criar. O notebook cria o seu
+   (`pdn-lab03-<seunome>-<conta>`) na 1ª célula.
 2. Abra o [IAM](https://console.aws.amazon.com/iam/) > **Roles > Create role**.
 3. **Trusted entity type:** **AWS service**; em **Use case**, escolha
    **SageMaker** (ou **SageMaker - Execution**, dependendo da versão do
@@ -90,8 +86,8 @@ artefatos de modelo no S3. É ela que o Training Job e o Endpoint assumem.
 6. Aguarde ~15 segundos antes de usar a role: role recém-criada leva alguns
    segundos para propagar no IAM.
 
-**Como saber que deu certo:** o bucket aparece no S3 e a role
-`SageMakerExecutionRole` aparece em **Roles**, com as duas policies anexadas.
+**Como saber que deu certo:** a role `SageMakerExecutionRole` aparece em
+**Roles**, com as duas policies anexadas.
 
 <details>
 <summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
@@ -120,100 +116,116 @@ sleep 15
 
 </details>
 
-## 2. Manipulação dos dados (Notebook)
+**O que vamos construir (classificação binária):** dado o histórico dos dois
+times até a data do jogo, **o mandante vai vencer?** Você passa pelas **3 etapas
+do ML** da aula, cada uma num serviço:
 
-**Porquê:** primeira etapa do ML (Data Wrangling). No Notebook gerenciado, você
-prepara os dados e sobe o dataset de treino para o S3.
+| # | Etapa | O que você faz | Onde |
+|---|---|---|---|
+| 1 | **Engenharia de dados** | baixa os jogos reais, cria as features, separa treino/teste e sobe no S3 | notebook + S3 |
+| 2 | **Treino** | dispara um **Training Job** (XGBoost do SageMaker) | SageMaker > Training jobs |
+| 3 | **Deploy** | publica um **Endpoint** e pergunta a ele; roda um **Batch Transform** | SageMaker > Endpoints / Batch transform |
+| 4 | **Limpeza** | apaga endpoint, modelo e para o notebook | notebook + console |
 
-**No notebook (caminho principal deste passo):**
+Tudo isso está no **notebook do lab**:
+[`lab-c-sagemaker.ipynb`](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-03-sagemaker/notebook/lab-c-sagemaker.ipynb). O tempo de espera do lab é de máquina subindo
+(~5 min o notebook, ~3 min o treino, ~3 min o endpoint, ~5 min o batch):
+enquanto espera, acompanhe no console.
 
-- Abra o **notebook do lab** (link nas instruções da turma). Se precisar abrir o
-  ambiente de notebooks, use o [console do SageMaker](https://console.aws.amazon.com/sagemaker/)
-  (**Notebooks** ou **Studio**, dependendo da versão do console) e escolha a
-  execution role do passo 1.
-- Execute as células de preparação, que gravam o dataset em
-  `s3://$BUCKET/input/`.
+## 2. Abrir o notebook no SageMaker
 
-**Como saber que deu certo:** no [Amazon S3](https://console.aws.amazon.com/s3/),
-a pasta `input/` do seu bucket tem o dataset de treino.
+**Porquê:** o notebook é o "laboratório" do cientista de dados: uma máquina
+pequena com Python e acesso ao S3 e ao SageMaker, de onde você comanda as
+máquinas grandes (treino e deploy) sem administrar servidor.
 
-## 3. Treinamento do modelo (Training Job)
+**No console:**
 
-**Porquê:** o SageMaker provisiona a instância de treino **sob demanda**, roda o
-algoritmo e salva o artefato do modelo no S3 — sem você gerenciar servidor/GPU.
+1. Abra o [Amazon SageMaker AI](https://console.aws.amazon.com/sagemaker/home?region=us-east-1)
+   e, no menu lateral, vá em **Notebooks** (ou **Applications and IDEs >
+   Notebooks**) > **Create notebook instance**.
+2. **Notebook instance name:** `labc-seunome` · **Notebook instance type:**
+   `ml.t3.medium` (a menor; o treino pesado roda em outra máquina).
+3. **IAM role:** escolha **Enter a custom IAM role ARN** (ou *Use existing role*)
+   e use a `SageMakerExecutionRole` do passo 1. Deixe o resto padrão e clique em
+   **Create notebook instance**.
+4. Espere o status **InService** (~5 min) e clique em **Open JupyterLab**.
+5. Baixe o notebook do lab: abra [este link](https://raw.githubusercontent.com/obernardocosta/big-data/main/disciplinas/pdn/labs/lab-03-sagemaker/notebook/lab-c-sagemaker.ipynb), salve como
+   `lab-c-sagemaker.ipynb` (**Salvar como…** no navegador). No JupyterLab, clique
+   em **Upload** (seta para cima, no painel de arquivos) e envie o arquivo.
+6. Abra o notebook e, se pedir kernel, escolha **conda_python3**.
 
-**No notebook (caminho principal deste passo):**
+**Como saber que deu certo:** o notebook abre e a 1ª célula (**0.
+Configuração**), ao rodar com **Shift+Enter**, imprime `bucket: pdn-lab03-...` e
+`role: ...SageMakerExecutionRole`. Antes de rodar, troque `ALUNO = "pdn"` pelo seu
+nome.
 
-- Use o Estimator do SDK (`sagemaker.estimator.Estimator` ou um algoritmo
-  built-in) apontando entrada para `s3://$BUCKET/input/` e saída para
-  `s3://$BUCKET/model/`. O `fit()` dispara o Training Job.
+## 3. Etapa 1: engenharia de dados (células 1a a 1c)
 
-**No console:** acompanhe o job no [console do SageMaker](https://console.aws.amazon.com/sagemaker/),
-em **Training > Training jobs** (ou **Jobs > Training**, dependendo da versão).
-O status vai de **InProgress** a **Completed**.
+**Porquê:** modelo bom começa em dado bem preparado. Aqui o JSON bruto dos jogos
+vira uma **tabela de features**. Repare no cuidado principal: as médias de gols
+usam só os jogos **anteriores** a cada partida, senão o modelo "cola" o
+resultado (vazamento de dados).
 
-**Como saber que deu certo:** o Training Job fica **Completed** e há um
-`model.tar.gz` em `s3://$BUCKET/model/`.
+**No notebook:** rode as células **1a** (carrega 380 jogos), **1b** (cria as 4
+features e o rótulo `vitoria_mandante`) e **1c** (300 jogos de treino, 80 de
+teste, em CSV sem cabeçalho e com o rótulo na 1ª coluna, como o XGBoost espera).
 
-<details>
-<summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script de acompanhamento</summary>
+**Como saber que deu certo:** a 1b mostra `0: 225` e `1: 155` (o mandante venceu
+155 dos 380 jogos) e a 1c lista `input/test/test.csv` e `input/train/train.csv`.
+No [S3](https://console.aws.amazon.com/s3/), o seu bucket tem a pasta `input/`.
 
-```bash
-aws sagemaker list-training-jobs --max-results 5 \
-  --query 'TrainingJobSummaries[].{Nome:TrainingJobName,Estado:TrainingJobStatus}'
-```
+## 4. Etapa 2: treino (Training Job)
 
-</details>
+**Porquê:** o SageMaker sobe uma máquina **só durante o treino**, roda o XGBoost
+(contêiner pronto da AWS), grava o modelo (`model.tar.gz`) no S3 e desliga. Você
+paga só os segundos de treino.
 
-## 4. Deploy do modelo
+**No notebook:** rode a célula **2**. Ela cria o job e mostra o status a cada
+30 s: `Starting → Downloading → Training → Completed` (~3 min).
 
-**Porquê:** servir o modelo. Duas opções (Aula 2):
+**No console (enquanto espera):** [SageMaker AI](https://console.aws.amazon.com/sagemaker/home?region=us-east-1)
+> **Training** > **Training jobs**: o job `seunome-labc-...` aparece
+**InProgress** e depois **Completed**. Abra-o e veja a instância (`ml.m5.large`),
+os hiperparâmetros e o caminho do modelo no S3.
 
-- **Endpoint (tempo real)** — `estimator.deploy(...)` cria um endpoint que
-  responde requisição a requisição. **Cobra enquanto existir.**
-- **Batch Transform** — inferência em lote sobre um dataset, sem endpoint
-  permanente (melhor para custo quando não precisa de tempo real).
+**Como saber que deu certo:** a célula termina em `Completed` e imprime
+`modelo: s3://.../model.tar.gz`.
 
-**No notebook:** siga as células de deploy do notebook da turma, na opção que o
-instrutor indicar (o lab recomenda **Batch Transform**).
+## 5. Etapa 3: deploy (Endpoint e Batch Transform)
 
-**No console:** veja o resultado em **Inference > Endpoints** (para Endpoint) ou
-**Inference > Batch transform jobs** (para Batch Transform), no
-[console do SageMaker](https://console.aws.amazon.com/sagemaker/). O nome do menu
-pode variar um pouco dependendo da versão do console.
+**Porquê:** um modelo só gera valor quando responde. Os dois jeitos da aula:
+**Endpoint** (tempo real, uma pergunta por vez; usamos o **serverless**, que não
+cobra parado) e **Batch Transform** (prevê um arquivo inteiro e desliga sozinho).
 
-**Como saber que deu certo:** o Endpoint fica **InService** (leva alguns
-minutos) ou o Batch Transform job fica **Completed**.
+**No notebook:**
 
-## 5. Testar a inferência
+1. Célula **3a**: registra o modelo e publica o endpoint (~3 min até `InService`).
+   No console: **Inference > Endpoints**.
+2. Célula **3b**: pergunta ao endpoint a probabilidade de o mandante vencer o 1º
+   jogo do teste.
+3. Célula **3c**: Batch Transform com os 80 jogos de teste (~5 min) e cálculo da
+   acurácia. No console: **Inference > Batch transform jobs**.
 
-**Porquê:** fechar o ciclo: dado novo entra, o modelo devolve uma predição.
+**Como saber que deu certo:** a 3b imprime algo como `P(mandante vence) = 0.07 |
+resultado real = 0.0` e a 3c imprime `acurácia no teste: 57% | chutar sempre 'não
+vence': 59%` (valores do teste real).
 
-**No notebook:** execute a célula de predição (`predictor.predict(amostra)` no
-caso do Endpoint) ou leia a saída do Batch Transform no S3.
+> **Para discutir com a turma:** a acurácia fica perto de "chutar sempre a classe
+> mais comum". O lab prova a **infraestrutura** (preparar, treinar, servir);
+> melhorar o modelo (mais features, mais temporadas) é engenharia de dados de novo.
 
-**No console:** em **Inference > Endpoints**, confira que o Endpoint está
-**InService**.
+## 6. Etapa 4: limpeza no notebook
 
-**Como saber que deu certo:** a predição volta com valores plausíveis (por
-exemplo, uma probabilidade entre 0 e 1).
+**No notebook:** rode a célula **4**: apaga endpoint, configuração e modelo.
 
-<details>
-<summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
+**Como saber que deu certo:** imprime `endpoints ainda ativos: nenhum`. Depois
+faça a **Limpeza** do fim deste roteiro (notebook instance e bucket).
 
-```bash
-# exemplo conceitual (via SDK no notebook): predictor.predict(amostra)
-aws sagemaker list-endpoints \
-  --query 'Endpoints[].{Nome:EndpointName,Estado:EndpointStatus}'
-```
+## Plano B: o mesmo ciclo só por script (sem notebook)
 
-</details>
-
-## 5b. Caminho reproduzível via CLI (testado em 2026-11-08)
-
-**Porquê:** o mesmo ciclo dados → Training Job → deploy, sem depender do
-notebook da turma. Útil para o instrutor validar a conta na véspera e para quem
-quiser refazer em casa. Custo medido: centavos (treino de ~2 min em
+**Porquê:** o mesmo ciclo dados → Training Job → deploy, sem notebook (se a
+notebook instance não subir ou faltar tempo). Útil também para o instrutor
+validar a conta na véspera. Custo medido: centavos (treino de ~2 min em
 `ml.m5.large`, endpoint **serverless**, que não cobra parado).
 
 Este caminho é **todo por script** (gerar o dataset com `curl` + Python e criar
@@ -316,14 +328,16 @@ Limpeza deste caminho: `delete-endpoint --endpoint-name "$JOB-ep"`,
 `delete-endpoint-config --endpoint-config-name "$JOB-cfg"` e
 `delete-model --model-name "$JOB-model"`, mais o bucket (passo 6).
 
-## 6. LIMPEZA (faça antes de sair!)
+## Limpeza (faça antes de sair!)
 
 **Porquê:** o **Endpoint** é o maior risco de custo do curso — ele cobra parado.
 
 Siga a seção
 [**Limpeza** do README deste lab](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-03-sagemaker/README.md#limpeza),
 que traz o passo a passo no console (e o script recolhido). Apague **primeiro o
-Endpoint**, depois a configuração do endpoint, o modelo e os arquivos do bucket.
+Endpoint** (a célula 4 do notebook já faz isso), depois **pare e apague a notebook
+instance** (**Notebooks > selecione > Actions > Stop**, espere *Stopped*, **Actions
+> Delete**: ela cobra por hora ligada) e por fim o bucket.
 
 > ⚠️ **Modo turma:** o bucket é compartilhado. Confirme com o instrutor a regra de
 > limpeza da sua turma e **nunca apague pastas de outros alunos**; apague só o que
@@ -333,7 +347,7 @@ Endpoint**, depois a configuração do endpoint, o modelo e os arquivos do bucke
 <summary>⚡ Prefere o terminal (AWS CLI) ou está sem tempo? Clique para ver o script</summary>
 
 ```bash
-# usa os nomes do passo 5b ($JOB). Se criou pelo console, troque pelos nomes que deu.
+# usa os nomes do Plano B ($JOB; no notebook e o mesmo JOB impresso na celula 2). Se criou pelo console, troque pelos nomes que deu.
 aws sagemaker delete-endpoint        --endpoint-name "$JOB-ep"
 aws sagemaker delete-endpoint-config --endpoint-config-name "$JOB-cfg"
 aws sagemaker delete-model           --model-name "$JOB-model"

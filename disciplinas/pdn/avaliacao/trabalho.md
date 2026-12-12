@@ -96,11 +96,30 @@ decisão mudaria**.
 
 ### Bônus opcional — SageMaker (+2,0)
 
-Rode o treino do [Lab C](https://github.com/obernardocosta/big-data/tree/main/disciplinas/pdn/labs/lab-03-sagemaker)
-na sua conta, usando **Batch Transform, não endpoint**. Informe o nome do treino
-em `bonus.sagemaker.training_job` e marque `endpoint_removido: true` confirmando
-que nenhum endpoint ficou ligado. Contas novas costumam ter **quota 0** para
-treino no SageMaker: peça o aumento no console com antecedência (pode levar horas).
+**O que é:** um problema de **classificação binária** (não é previsão de número):
+dado o histórico dos dois times até a data do jogo, o **mandante vai vencer**
+(`1`) ou não (`0`)? É o mesmo modelo do
+[Lab C](https://github.com/obernardocosta/big-data/tree/main/disciplinas/pdn/labs/lab-03-sagemaker).
+
+**O que fazer:** na sua conta, rode o [notebook do Lab C](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-03-sagemaker/notebook/lab-c-sagemaker.ipynb) até a etapa 3c:
+engenharia de dados → **Training Job** → **Batch Transform** nos jogos de teste
+(o endpoint é opcional; se criar, apague). Depois rode a célula de limpeza.
+
+**O que informar** em `bonus.sagemaker` no `entrega.json`:
+
+| Campo | O que é |
+|---|---|
+| `training_job` | o nome do Training Job (a célula 2 imprime, ex.: `maria-labc-101500`) |
+| `transform_job` | o nome do Batch Transform (`<training_job>-batch`) |
+| `acuracia_teste` | a acurácia que a célula 3c imprimiu (ex.: `0.57`) |
+| `endpoint_removido` | `true`, confirmando que nenhum endpoint ficou ligado |
+
+No README, explique em 2 ou 3 frases **por que a acurácia fica perto de "chutar
+sempre a classe mais comum"** e o que você mudaria na engenharia de dados para
+melhorar.
+
+Contas novas costumam ter **quota 0** para treino no SageMaker: peça o aumento no
+console com antecedência (pode levar horas).
 **Por que é bônus e não parte obrigatória:** como o SageMaker pode estar
 indisponível em contas novas (quota zerada até a AWS liberar), ninguém perde nota
 por não conseguir usá-lo. Quem conseguir ganha **+2,0**. A nota do trabalho é

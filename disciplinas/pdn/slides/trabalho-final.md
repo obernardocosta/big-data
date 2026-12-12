@@ -24,7 +24,7 @@ Confirme a data exata de entrega e o canal (Classroom) com a turma.
 - **Parte 1 (batch):** job PySpark no **EMR Serverless** com 6 respostas sobre o clube (é o Lab A).
 - **Parte 2 (streaming):** os jogos do clube por **Kinesis → Firehose → S3** (é o Lab B).
 - **Parte 3 (ADR):** uma decisão de arquitetura **com custo** na [AWS Pricing Calculator](https://calculator.aws/). ADR (*Architecture Decision Record*) = registro de uma decisão em 1 página: contexto, alternativas, custo e por que escolheu.
-- **Bônus opcional (+2,0):** treino no **SageMaker**, sem endpoint ligado. Não é obrigatório porque contas novas podem não ter quota de SageMaker.
+- **Bônus opcional (+2,0):** **classificação** no **SageMaker**: "o mandante vence?" com os jogos do seu clube (Training Job + Batch Transform, acurácia no teste), sem endpoint ligado. É o mesmo ciclo do [notebook do Lab C](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-03-sagemaker/notebook/lab-c-sagemaker.ipynb). Não é obrigatório porque contas novas podem não ter quota de SageMaker.
 
 | | |
 |---|---|
