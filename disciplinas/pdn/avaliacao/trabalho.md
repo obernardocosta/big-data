@@ -111,7 +111,7 @@ engenharia de dados → **Training Job** → **Batch Transform** nos jogos de te
 |---|---|
 | `training_job` | o nome do Training Job (a célula 2 imprime, ex.: `maria-labc-101500`) |
 | `transform_job` | o nome do Batch Transform (`<training_job>-batch`) |
-| `acuracia_teste` | a acurácia que a célula 3c imprimiu (ex.: `0.57`) |
+| `acuracia_teste` | a acurácia que a célula 3c imprimiu, entre 0 e 1 (ex.: `0.57`, não `57`) |
 | `endpoint_removido` | `true`, confirmando que nenhum endpoint ficou ligado |
 
 No README, explique em 2 ou 3 frases **por que a acurácia fica perto de "chutar

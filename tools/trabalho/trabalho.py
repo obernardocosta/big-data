@@ -182,9 +182,19 @@ def checar(pasta, disc, jogos):
                           all(isinstance(c.get(k), (int, float)) and c.get(k) > 0 for k in ("alternativa_a_usd_mes", "alternativa_b_usd_mes"))
                           and c.get("escolhida") in ("a", "b"), 0.5))
         b = (e.get("bonus") or {}).get("sagemaker") if isinstance(e.get("bonus"), dict) else None
-        itens.append(Item("bonus", "SageMaker (opcional): treino informado e endpoint removido",
-                          isinstance(b, dict) and texto_ok(b.get("training_job")) and b.get("endpoint_removido") is True, 2.0))
+        itens.append(Item("bonus", "SageMaker (opcional): training_job, transform_job, acuracia_teste (0-1) e endpoint_removido",
+                          bonus_sagemaker_ok(b), 2.0))
     return e, itens, clube
+
+def bonus_sagemaker_ok(b):
+    """Bônus PDN: o ciclo do Lab C (treino + Batch Transform + acurácia) e nenhum endpoint ligado."""
+    if not isinstance(b, dict):
+        return False
+    acc = b.get("acuracia_teste")
+    acc_ok = isinstance(acc, (int, float)) and not isinstance(acc, bool) and 0 < acc <= 1
+    return (texto_ok(b.get("training_job")) and texto_ok(b.get("transform_job"))
+            and acc_ok and b.get("endpoint_removido") is True)
+
 
 # ------------------------------------------------------------------ CLI
 
