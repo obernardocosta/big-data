@@ -406,16 +406,23 @@ Instruções: [`labs/lab-02-streaming/`](https://github.com/obernardocosta/big-d
 layout: center
 ---
 
-## Limpeza — antes de sair!
+## Limpeza geral — agora, antes de sair
 
-```bash
-# o ENDPOINT do SageMaker é o que mais cobra
-aws sagemaker delete-endpoint --endpoint-name <ENDPOINT>
-# o SHARD do Kinesis cobra enquanto o stream existir
-aws kinesis delete-stream --stream-name lab-pdn-stream --enforce-consumer-deletion
-aws firehose delete-delivery-stream --delivery-stream-name lab-pdn-firehose
-# EMR Serverless Application + buckets dos labs
-```
+<div class="text-sm">
+
+Os labs acabaram: agora sim, apague **tudo** (na ordem do que mais cobra).
+
+| # | O que apagar | Onde está o passo a passo |
+|---|---|---|
+| 1 | Endpoint, modelo e **notebook instance** do SageMaker | [Limpeza do Lab C](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-03-sagemaker/README.md#limpeza) |
+| 2 | Stream e Firehose, se ainda existirem | [Limpeza do Lab B](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-02-streaming/README.md#limpeza) |
+| 3 | Bucket do Lab B e a role do Firehose | [Limpeza geral do Lab B](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-02-streaming/README.md#limpeza-geral-depois-da-aula-de-sábado) |
+| 4 | Application `lab-pdn-emrs`, `EMRServerlessJobRole` e bucket do Lab A | [Limpeza geral do Lab A](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-01-emr-serverless/README.md#limpeza-geral-depois-da-aula-de-sábado) |
+
+Confira no fim: **Endpoints**, **Notebook instances**, **Data streams** e
+**Firehose streams** vazios.
+
+</div>
 
 <!-- Reserve 15-20 min reais para a limpeza. Confira o billing depois. -->
 

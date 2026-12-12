@@ -117,3 +117,12 @@ Um comando por bloco ```sql, numerado e nomeado, com o aviso "rode uma por vez".
   ficam explícitos no README, no slide do lab e no trabalho final.
 - Prefira `boto3` + `pandas` ao SDK do serviço quando o SDK muda de versão com
   frequência; a última célula limpa tudo que custa por hora.
+
+## Recurso reaproveitado em outro lab
+
+- Antes de escrever a Limpeza, pergunte: algum lab seguinte usa este recurso?
+  Se sim, divida em "Ao terminar a aula" e "Limpeza geral (depois da aula X)",
+  com aviso **Não apague** no topo, no passo a passo e no slide de fechamento.
+- No lab que reaproveita: tabela "recurso | criado em | como conferir" e um
+  `<details>` "Apagou antes da hora?" com script idempotente que recria só o
+  que falta (sem recriar o que cobra por hora, se der para evitar).

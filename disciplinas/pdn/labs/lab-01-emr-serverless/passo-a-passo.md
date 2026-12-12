@@ -13,7 +13,9 @@
 > script recolhido ou abra uma issue (link no fim). Isso também ajuda os próximos alunos.
 
 > **Custo:** o passo 4 **submete o job** e aí há cobrança por vCPU/GB-hora.
-> Jobs pequenos custam centavos. Faça a limpeza ao final.
+> Jobs pequenos custam centavos. **Não apague nada ao terminar**: a Application,
+> a role e o bucket são reaproveitados no sábado (Lab B, passo 6). A limpeza
+> geral é depois da aula de sábado.
 
 **Console da AWS:** <https://console.aws.amazon.com/> · região **N. Virginia
 (`us-east-1`)**, confira no canto superior direito.
@@ -246,7 +248,10 @@ oficial [emr-serverless-samples](https://github.com/aws-samples/emr-serverless-s
 
 ## Limpeza
 
-Terminou? Apague o que criou para não gerar cobrança: siga a seção
+**Não apague nada hoje.** A Application `lab-pdn-emrs`, a `EMRServerlessJobRole`
+e o seu bucket voltam no sábado, no Spark do Lab B, e parados não cobram. Hoje,
+só confira que nenhum job ficou rodando. A limpeza geral, depois da aula de
+sábado, está na
 [**Limpeza** do README deste lab](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-01-emr-serverless/README.md#limpeza).
 
 ## Encontrou um problema neste lab?

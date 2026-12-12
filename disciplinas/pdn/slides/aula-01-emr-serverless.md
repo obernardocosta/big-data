@@ -240,8 +240,11 @@ explicando RuntimeRole enquanto espera.
 - EMR Serverless troca **gerenciar cluster** por **submeter jobs**.
 - **RuntimeRole por job** = menor privilégio de verdade.
 - A decisão Serverless vs cluster é de **custo e TCO**, não de moda.
-- Seu Lab A (EMR Serverless) está **completo** — e a Application será reusada no
-  Spark do Lab B, no sábado.
+- Seu Lab A (EMR Serverless) está **completo**.
+
+> ⚠ **Não apague nada hoje.** A Application `lab-pdn-emrs`, a `EMRServerlessJobRole`
+> e o seu bucket voltam no **sábado** (Spark do Lab B). Parados, não cobram.
+> A limpeza geral é depois da aula de sábado.
 
 ### Próxima aula (quinta): **Streaming na AWS** (Kinesis + Firehose).
 

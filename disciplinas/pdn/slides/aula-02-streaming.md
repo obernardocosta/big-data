@@ -253,6 +253,10 @@ O buffer do Firehose leva ~60 s: aproveite a espera para explicar buffering.
   em ordens de grandeza.
 - Seu pipeline já leva eventos reais ao Data Lake.
 
+> ⚠ **Antes de sair, apague só o stream e o Firehose** (o shard cobra por hora).
+> **Não apague o bucket** (os `eventos/` são a entrada do Spark no sábado), nem a
+> Application e a role do Lab A.
+
 ### Próxima (sábado): **SageMaker** + dia de labs (inclui o Spark do Lab B).
 
 <!-- Retome os 4 objetivos do início. -->

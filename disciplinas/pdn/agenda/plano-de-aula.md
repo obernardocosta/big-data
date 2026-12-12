@@ -72,6 +72,10 @@ e script AWS CLI recolhido como atalho. Os tempos desta agenda já incluem a dem
 - **Primeiros 30 min a partir da Aula 2**: dúvidas / terminar atividade anterior.
 - **Respeite o timebox do lab**; use o ponto de parada seguro se estourar.
 - **Dry-run na véspera** de cada lab. Reforce a **limpeza** (custo real na PDN).
+- **Limpeza em duas partes.** Aula 1: não apagar nada (Application, role e bucket
+  voltam no sábado). Aula 2: apagar só stream e Firehose (o bucket com `eventos/`
+  volta no sábado). **Limpeza geral no fim da Aula 3.** Quem apagou antes recria
+  em ~5 min pelo bloco "Apagou algum deles antes da hora?" do passo 6 do Lab B.
 
 ## Balanceamento de tempo (refactor)
 

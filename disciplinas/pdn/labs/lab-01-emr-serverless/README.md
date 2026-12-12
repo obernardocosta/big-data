@@ -73,8 +73,19 @@ dependências Python** (ponto extra) e o **extra de Hive** são opcionais.
 
 ## Limpeza
 
-Não fica recurso ocioso cobrando, mas limpe mesmo assim. **Atenção:** a Application
-é reaproveitada no Lab B (Spark Streaming); só apague depois de fechar o Lab B.
+> ⚠ **Não apague nada ao terminar a aula 1.** A Application `lab-pdn-emrs`, a
+> role `EMRServerlessJobRole` e o seu bucket são **reaproveitados no sábado**, no
+> [passo 6 do Lab B](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-02-streaming/passo-a-passo.md#6-sábado-spark-structured-streaming-lendo-o-s3) (Spark Streaming).
+> Parados, eles não cobram: a Application só cobra enquanto um job roda, e o
+> bucket custa centavos por GB. Quem apagou antes da hora encontra no passo 6 como
+> recriar em ~5 min.
+
+**Ao terminar a aula 1:** só confira em **EMR Serverless > `lab-pdn-emrs` > Job
+runs** que nenhum job ficou rodando (se ficou, **Cancel**).
+
+### Limpeza geral (depois da aula de sábado)
+
+Faça esta parte só depois da Aula 3, quando o Spark do Lab B já rodou.
 
 **No console:**
 
@@ -85,7 +96,7 @@ Não fica recurso ocioso cobrando, mas limpe mesmo assim. **Atenção:** a Appli
 2. [Amazon S3](https://console.aws.amazon.com/s3/): selecione o seu bucket, clique
    em **Empty** e depois em **Delete**.
 3. [IAM](https://console.aws.amazon.com/iam/) > **Roles**: apague a
-   `EMRServerlessJobRole`, se não for reutilizar (ela também serve ao Lab B).
+   `EMRServerlessJobRole`.
 
 <details>
 <summary>⚡ Prefere o terminal (AWS CLI)? Clique para ver o script</summary>
@@ -101,10 +112,10 @@ while [ "$(aws emr-serverless get-application --application-id "$APP_ID" \
 aws emr-serverless delete-application --application-id "$APP_ID"
 
 aws s3 rb "s3://$BUCKET" --force   # esvazia e apaga o bucket
-# remova a RuntimeRole do lab se nao for reutilizar (ela serve ao Lab B)
-# aws iam detach-role-policy --role-name EMRServerlessJobRole \
-#   --policy-arn arn:aws:iam::aws:policy/AmazonS3FullAccess
-# aws iam delete-role --role-name EMRServerlessJobRole
+# a RuntimeRole do lab (tambem usada no Lab B)
+aws iam detach-role-policy --role-name EMRServerlessJobRole \
+  --policy-arn arn:aws:iam::aws:policy/AmazonS3FullAccess
+aws iam delete-role --role-name EMRServerlessJobRole
 ```
 
 </details>

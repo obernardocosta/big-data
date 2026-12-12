@@ -78,7 +78,14 @@ partida por vez), simulando tempo real a partir de dados abertos e recentes.
 
 ## Limpeza
 
-**O shard cobra enquanto o stream existir**, mesmo sem tráfego. Apague nesta ordem.
+> ⚠ **Ao terminar a aula 2, apague só o stream e o Firehose** (o shard cobra por
+> hora, mesmo sem tráfego). **Não apague o seu bucket**: os eventos em
+> `eventos/` são a entrada do Spark no sábado
+> ([passo 6](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-02-streaming/passo-a-passo.md#6-sábado-spark-structured-streaming-lendo-o-s3)). A Application e a
+> role do Lab A também ficam. O resto vai na **limpeza geral, depois da aula de
+> sábado**.
+
+### Ao terminar a aula 2: stream e Firehose
 
 **No console:**
 
@@ -86,11 +93,35 @@ partida por vez), simulando tempo real a partir de dados abertos e recentes.
    `lab-pdn-firehose` e clique em **Delete**.
 2. [Amazon Kinesis](https://console.aws.amazon.com/kinesis/) > **Data streams**:
    selecione `lab-pdn-stream` e clique em **Actions > Delete** (ou **Delete**).
-3. [Amazon S3](https://console.aws.amazon.com/s3/): selecione o seu bucket, clique
+
+**Como saber que deu certo:** as listas de **Data streams** e de **Firehose
+streams** ficam vazias. O seu bucket continua com a pasta `eventos/`.
+
+<details>
+<summary>⚡ Prefere o terminal (AWS CLI)? Clique para ver o script</summary>
+
+```bash
+aws firehose delete-delivery-stream --delivery-stream-name lab-pdn-firehose
+aws kinesis delete-stream --stream-name lab-pdn-stream --enforce-consumer-deletion
+
+# confira que nada ficou (as duas listas devem vir vazias)
+aws kinesis list-streams --query StreamNames
+aws firehose list-delivery-streams --query DeliveryStreamNames
+```
+
+</details>
+
+### Limpeza geral (depois da aula de sábado)
+
+Faça esta parte só depois da Aula 3, quando o Spark do passo 6 já rodou.
+
+**No console:**
+
+1. [Amazon S3](https://console.aws.amazon.com/s3/): selecione o seu bucket, clique
    em **Empty** e depois em **Delete**.
-4. A Application EMR Serverless é a do Lab A (apague lá, se não for reusar; veja a
-   [Limpeza do PDN Lab 01](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-01-emr-serverless/README.md#limpeza)).
-5. [IAM](https://console.aws.amazon.com/iam/) > **Roles**: apague a role que o
+2. A Application EMR Serverless e a `EMRServerlessJobRole` são do Lab A: veja a
+   [Limpeza geral do PDN Lab 01](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-01-emr-serverless/README.md#limpeza-geral-depois-da-aula-de-sábado).
+3. [IAM](https://console.aws.amazon.com/iam/) > **Roles**: apague a role que o
    console criou para o Firehose (nome começa com `KinesisFirehoseServiceRole-lab-pdn`)
    ou a `FirehoseLabRole`, se usou o script. Em **Policies**, apague também a
    `KinesisFirehoseServicePolicy-lab-pdn-...` que o console criou junto.
@@ -99,8 +130,6 @@ partida por vez), simulando tempo real a partir de dados abertos e recentes.
 <summary>⚡ Prefere o terminal (AWS CLI)? Clique para ver o script</summary>
 
 ```bash
-aws firehose delete-delivery-stream --delivery-stream-name lab-pdn-firehose
-aws kinesis delete-stream --stream-name lab-pdn-stream --enforce-consumer-deletion
 aws s3 rb "s3://$BUCKET" --force        # esvazia e apaga o bucket
 
 # role criada pelo script do passo 3
@@ -109,11 +138,7 @@ aws iam detach-role-policy --role-name FirehoseLabRole \
 aws iam detach-role-policy --role-name FirehoseLabRole \
   --policy-arn arn:aws:iam::aws:policy/AmazonKinesisReadOnlyAccess
 aws iam delete-role --role-name FirehoseLabRole
-
-# confira que nada ficou (as duas listas devem vir vazias)
-aws kinesis list-streams --query StreamNames
-aws firehose list-delivery-streams --query DeliveryStreamNames
-# a Application EMR Serverless é a do Lab A (apague lá, se não for reusar)
+# a Application EMR Serverless e a EMRServerlessJobRole: limpeza geral do Lab A
 ```
 
 </details>

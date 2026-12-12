@@ -12,8 +12,9 @@
 > estiver exatamente como descrito, procure pelo **objetivo** do passo, use o
 > script recolhido ou abra uma issue (link no fim). Isso também ajuda os próximos alunos.
 
-> **Custo:** o passo 2 **cria o stream** (shard-hora). Mantenha 1 shard e limpe
-> ao final.
+> **Custo:** o passo 2 **cria o stream** (shard-hora). Mantenha 1 shard e, ao
+> terminar a aula 2, apague **só o stream e o Firehose**. O bucket com os eventos
+> fica para o Spark do sábado (passo 6).
 
 **Console da AWS:** <https://console.aws.amazon.com/> · região **N. Virginia
 (`us-east-1`)**, confira no canto superior direito.
@@ -255,6 +256,79 @@ a **fonte é o diretório do S3** que o Firehose alimenta; o Spark processa em
 **micro-batches** e mantém agregados atualizados. Rodamos no **EMR Serverless do
 Lab A**.
 
+### Antes de começar: confira o que o passo 6 reaproveita
+
+| Recurso | Criado em | Como conferir |
+|---|---|---|
+| Application `lab-pdn-emrs` | Lab A, passo 3 | [EMR](https://console.aws.amazon.com/emr/) > **EMR Serverless**: aparece na lista |
+| Role `EMRServerlessJobRole` | Lab A, passo 2 | [IAM](https://console.aws.amazon.com/iam/) > **Roles**: aparece na lista |
+| Seu bucket com `eventos/` | Lab B, passos 1 a 5 | [S3](https://console.aws.amazon.com/s3/): o bucket tem a pasta `eventos/` com ~3 arquivos |
+
+Defina as variáveis (se abriu um terminal novo, use o **mesmo** nome de bucket do
+Lab B; sem ele, invente um novo, ex.: `pdn-lab02-seunome-9876`):
+
+```bash
+export REGION="us-east-1"
+export ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
+export BUCKET="pdn-lab02-seunome-1234"     # o seu bucket do Lab B
+```
+
+<details>
+<summary>🛟 Apagou algum deles antes da hora? Clique para recriar em ~5 min</summary>
+
+Cada bloco só cria o que falta, então pode rodar todos. Você **não precisa**
+recriar o stream nem o Firehose: o Spark só lê os arquivos que o Firehose
+gravou. O 3º bloco grava os mesmos 380 eventos direto no S3, no mesmo formato
+e nas mesmas pastas (`eventos/AAAA/MM/DD/HH/`).
+
+```bash
+# 1) role do Lab A (se ja existir, so segue)
+cat > trust-emrs.json <<'JSON'
+{ "Version": "2012-10-17",
+  "Statement": [{ "Effect": "Allow",
+    "Principal": {"Service": "emr-serverless.amazonaws.com"},
+    "Action": "sts:AssumeRole" }] }
+JSON
+aws iam get-role --role-name EMRServerlessJobRole >/dev/null 2>&1 \
+  || aws iam create-role --role-name EMRServerlessJobRole \
+       --assume-role-policy-document file://trust-emrs.json
+aws iam attach-role-policy --role-name EMRServerlessJobRole \
+  --policy-arn arn:aws:iam::aws:policy/AmazonS3FullAccess
+
+# 2) Application do Lab A (se nao existir, cria)
+APP_ID=$(aws emr-serverless list-applications \
+  --query "applications[?name=='lab-pdn-emrs' && state!='TERMINATED'].id | [0]" --output text)
+[ "$APP_ID" = "None" ] && aws emr-serverless create-application \
+  --name "lab-pdn-emrs" --type "SPARK" --release-label "emr-spark-8.0.0" \
+  --region "$REGION" --query applicationId --output text
+
+# 3) bucket e eventos (so se o bucket ou a pasta eventos/ sumiram)
+aws s3api head-bucket --bucket "$BUCKET" 2>/dev/null || aws s3 mb "s3://$BUCKET" --region "$REGION"
+aws s3 ls "s3://$BUCKET/eventos/" >/dev/null 2>&1 || python3 - "$BUCKET" <<'PY'
+import json, sys, time, urllib.request, boto3
+URL = "https://raw.githubusercontent.com/obernardocosta/data/main/football/premier-league/2024-25/en.1.json"
+linhas = []
+for m in json.load(urllib.request.urlopen(URL))["matches"]:
+    ft = (m.get("score") or {}).get("ft") or [None, None]
+    linhas.append(json.dumps({"rodada": m.get("round"), "data": m.get("date"),
+        "mandante": m.get("team1"), "visitante": m.get("team2"),
+        "gols_mandante": ft[0], "gols_visitante": ft[1], "ts": time.time()}))
+pasta = time.strftime("eventos/%Y/%m/%d/%H/", time.gmtime())   # layout do Firehose
+n = -(-len(linhas) // 3)                                       # 3 arquivos, como no lab
+for i in range(3):
+    corpo = "\n".join(linhas[i * n:(i + 1) * n]) + "\n"
+    boto3.client("s3").put_object(Bucket=sys.argv[1], Key=f"{pasta}recuperado-{i}", Body=corpo)
+print(len(linhas), "eventos gravados em", pasta)
+PY
+```
+
+**Como saber que deu certo:** a tabela acima confere nos três consoles, e o 3º
+bloco (se rodou) imprime `380 eventos gravados em eventos/...`.
+
+</details>
+
+### Rodar o Spark
+
 Este passo é **preparação com código**: escrever o `stream_job.py`, enviá-lo ao S3
 e recuperar a Application do Lab A não têm equivalente simples no console. Por
 isso o **script é o caminho principal** (terminal ou
@@ -362,10 +436,12 @@ quase tudo para subir; o processamento leva menos de 1 min). No S3:
 
 ## Limpeza
 
-Terminou? Apague o que criou para não gerar cobrança: siga a seção
-[**Limpeza** do README deste lab](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-02-streaming/README.md#limpeza).
-**O shard cobra enquanto o stream existir** — não esqueça de apagar stream e
-Firehose.
+**Ao terminar a aula 2:** apague **só o stream e o Firehose**. O shard cobra
+enquanto o stream existir. **Não apague o bucket**: a pasta `eventos/` é a
+entrada do Spark no sábado. A Application e a role do Lab A também ficam.
+
+**Depois da aula de sábado:** limpeza geral (bucket e roles). As duas partes estão
+na [**Limpeza** do README deste lab](https://github.com/obernardocosta/big-data/blob/main/disciplinas/pdn/labs/lab-02-streaming/README.md#limpeza).
 
 ## Encontrou um problema neste lab?
 

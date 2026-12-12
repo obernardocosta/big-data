@@ -114,6 +114,17 @@ O README do lab lista, no topo: conta/perfil AWS, região, tipo de usuário,
 serviços envolvidos, custo estimado e tempo. Se o lab tem custo, deixar o número
 em destaque (ex.: "Custo aproximado: US$ 1").
 
+## Recurso reaproveitado por outro lab: limpeza geral, não ao fim da aula
+
+Se um lab seguinte reaproveita um recurso (ex.: a Application e a role do PDN
+Lab A e o bucket com `eventos/` do Lab B, usados no Spark do sábado), a Limpeza
+do lab tem **duas partes**: "Ao terminar a aula" (só o que cobra parado, ex.:
+stream do Kinesis) e "Limpeza geral (depois da aula X)". Um aviso **Não apague**
+fica no topo da Limpeza, no "Custo" do passo a passo e no slide de fechamento da
+aula. O lab que reaproveita tem uma tabela "o que este passo reaproveita" e um
+bloco recolhido para recriar o que foi apagado. Motivo: alunos seguiram a
+Limpeza e chegaram no sábado sem a Application e sem os eventos.
+
 ## Ponto de parada seguro
 
 Todo lab indica onde parar se o tempo acabar e como limpar os recursos criados
