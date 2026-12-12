@@ -32,31 +32,43 @@ pedido de aumento leva dias. Por isso o instrutor libera um acesso temporário
 na conta dele, já com quota. Seu usuário só enxerga os **seus** recursos, só usa
 instâncias pequenas e expira sozinho no fim do curso.
 
-1. Entre no link de login que você recebeu, com seu usuário e senha.
-2. Depois do login, abra o **CloudShell** já na região certa:
-   [AWS CloudShell (us-east-1)](https://us-east-1.console.aws.amazon.com/cloudshell/home?region=us-east-1)
-   (o console abre em Ohio, `us-east-2`, por padrão; o lab é em N. Virginia,
-   `us-east-1`). É um terminal no navegador, com a AWS CLI e o Python prontos:
-   não precisa instalar nada. Na primeira vez ele leva ~1 min para iniciar.
-3. Cole as duas linhas que o instrutor passou (`TURMA_BUCKET` e `SM_ROLE`) e,
-   em seguida:
+1. Entre no link de login que você recebeu, com seu usuário e senha. O seu
+   usuário (ex.: `pdn-2026-2-a07`) é o **prefixo obrigatório** de tudo que você
+   criar.
+2. Confira a região no canto superior direito: **N. Virginia (`us-east-1`)**. O
+   console costuma abrir em Ohio (`us-east-2`).
+3. **Pule o passo 1** (a sua role já existe: `<seu-usuario>-SageMakerRole`) e
+   siga o **passo 2** com estes valores, que são as travas do seu acesso:
+
+| Campo de **Create notebook instance** | Valor no modo turma |
+|---|---|
+| **Notebook instance name** | `<seu-usuario>-labc` (ex.: `pdn-2026-2-a07-labc`) |
+| **Notebook instance type** | `ml.t3.medium` |
+| **Additional configuration > Lifecycle configuration** | `<turma>-autostop` (ex.: `pdn-2026-2-autostop`): **obrigatória**, desliga o notebook sozinho em 3 h |
+| **IAM role** | `<seu-usuario>-SageMakerRole` |
+
+4. No notebook, **não precisa trocar `ALUNO`**: a 1ª célula percebe o modo turma
+   pela sua role e imprime `modo turma | bucket: <turma>-sagemaker-<conta>/<seu-usuario>/`.
+   Siga os passos 3 a 6 normalmente.
+
+**Sem notebook?** Faça o mesmo ciclo pelo **Plano B**, no
+[AWS CloudShell (us-east-1)](https://us-east-1.console.aws.amazon.com/cloudshell/home?region=us-east-1).
+Cole a linha `TURMA_BUCKET` que o instrutor passou e, em seguida:
 
 ```bash
 # seu nome de usuario vira o prefixo de tudo que voce criar
 export ALUNO="$(aws sts get-caller-identity --query Arn --output text | cut -d/ -f2)"
 export REGION="us-east-1"
 export ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
+export SM_ROLE="$ALUNO-SageMakerRole"   # a sua role
 export BUCKET="$TURMA_BUCKET/$ALUNO"     # sua pasta no bucket da turma
 echo "Aluno: $ALUNO | dados em s3://$BUCKET"
 ```
 
-4. **Pule** o bloco de variáveis abaixo e o passo 1 (o bucket e a role já
-   existem) e vá direto ao **Plano B** (fim do roteiro). Use os nomes como estão: o `JOB`
-   começa com o seu usuário, e é isso que a sua permissão exige.
-
 > Se aparecer `AccessDenied` / `not authorized`: confira se o nome do recurso
-> começa com `$ALUNO-`, se o tipo de instância é `ml.m5.large` e se o endpoint
-> é serverless. São as travas que mantêm o lab barato.
+> começa com o seu usuário, se o notebook é `ml.t3.medium` com a lifecycle
+> configuration da turma, se o treino é `ml.m5.large` e se o endpoint é
+> serverless. São as travas que mantêm o lab barato.
 
 **Fora do modo turma** (na sua própria conta), siga a partir daqui. Se for usar o
 terminal ou o CloudShell, defina as variáveis:
@@ -177,7 +189,8 @@ porquê de cada etapa). Sem tempo? **Run > Run All Cells** roda tudo em ~12 min,
 inclusive a limpeza do fim. Enquanto uma célula roda, o número dela vira `[*]`.
 
 **Como saber que deu certo:** a 1ª célula (**0. Configuração**) imprime
-`bucket: pdn-lab03-<seunome>-<conta> | role: arn:aws:iam::<conta>:role/SageMakerExecutionRole`.
+`conta própria | bucket: pdn-lab03-<seunome>-<conta>/ | role: arn:aws:iam::<conta>:role/SageMakerExecutionRole`
+(no modo turma: `modo turma | bucket: <turma>-sagemaker-<conta>/<seu-usuario>/`).
 
 ## 3. Etapa 1: engenharia de dados (células 1a a 1c)
 

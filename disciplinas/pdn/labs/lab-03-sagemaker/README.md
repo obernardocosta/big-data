@@ -74,7 +74,7 @@ Saídas do teste real, para você comparar com as suas:
 
 | Célula | Saída esperada |
 |---|---|
-| 0. Configuração | `bucket: pdn-lab03-<seunome>-<conta> \| role: ...SageMakerExecutionRole` |
+| 0. Configuração | `conta própria \| bucket: pdn-lab03-<seunome>-<conta>/ \| role: ...SageMakerExecutionRole` |
 | 1a | `380 jogos` |
 | 1b | `0: 225`, `1: 155` (o mandante venceu 155 jogos) |
 | 1c | `treino: 300 \| teste: 80` |

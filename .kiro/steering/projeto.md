@@ -105,6 +105,12 @@ _fonte/     -> PDFs originais exportados dos Slides (referência, fora do build)
   do Lab B (passo 6), por decisão do instrutor. Testado: usa `trigger(availableNow=True)`
   (para sozinho; o antigo `awaitTermination(180)` cortava a gravação) e grava 1 arquivo.
 
+- **2026-12**: **Modo turma com notebook** (`tools/turma`): cada aluno tem a
+  própria role `<usuario>-SageMakerRole` com as mesmas travas do usuário
+  (o código do notebook roda com a role), notebook só `ml.t3.medium` e com a
+  lifecycle config `<turma>-autostop` (desliga em 3 h). O `limpar` bloqueia
+  tudo na hora (deny total), depois apaga notebooks, recursos, usuários e roles.
+
 ## Boas práticas de Git (várias sessões ao mesmo tempo)
 
 Várias sessões (e pessoas) podem editar este repositório ao mesmo tempo, cada uma

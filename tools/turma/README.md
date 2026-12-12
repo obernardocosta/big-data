@@ -12,11 +12,18 @@ limpeza, além de 15 tentativas de abuso negadas (ver "O que foi testado").
 
 | Pode | Não pode |
 |---|---|
-| CloudShell (terminal no navegador, grátis) | Notebook (cobra enquanto fica ligado) |
+| CloudShell (terminal no navegador, grátis) | Notebook maior que `ml.t3.medium` ou sem a lifecycle config da turma |
+| Criar, abrir, parar e apagar o **próprio** notebook (`ml.t3.medium`, desliga sozinho em 3 h) | Abrir ou parar o notebook de um colega |
 | Ler/gravar só na **própria** pasta do bucket da turma | Ver ou mexer na pasta ou nos recursos de colegas |
 | Treino e Batch Transform em `ml.m5.large`, **até 15 min** por job | Qualquer outra instância (GPU, xlarge...) ou job sem limite de tempo |
 | Endpoint **serverless** (≤ 2 GB, concorrência 1) | Endpoint provisionado (cobra por hora parado) |
 | Recursos com nome começando pelo próprio usuário | IAM, EC2, Glue, S3 de outros buckets, outras roles |
+| Usar a **própria** role (`<usuario>-SageMakerRole`) | Passar a role de outro aluno |
+
+**Cada aluno tem a própria role.** O código que roda dentro do notebook usa a
+role, não o usuário. Por isso a role de cada aluno tem as mesmas travas do
+usuário dele: só a pasta dele no bucket, só recursos com o prefixo dele, só
+`ml.m5.large` com até 15 min e só endpoint serverless.
 
 Tudo **expira sozinho** às 23:59 UTC da data de `--expira`, mesmo que você
 esqueça de rodar o `limpar`.
@@ -27,6 +34,11 @@ esqueça de rodar o `limpar`.
   (US$ 0,115/h), o endpoint serverless cobra por requisição e o Batch Transform
   leva ~5 min.
 - Um endpoint esquecido **não cobra parado**: só existem endpoints serverless.
+- Notebook `ml.t3.medium`: ~US$ 0,05/h por aluno. A lifecycle config
+  `<turma>-autostop` é obrigatória e desliga o notebook **3 h depois de ligar**
+  (mude com `MAX_HORAS=2 tools/turma/turma.sh criar ...`). Se o aluno ligar de
+  novo, o relógio recomeça. Pior caso com 30 alunos: ~US$ 1,50/h, só enquanto
+  ligados.
 - No pior caso (aluno disparando jobs sem parar até a expiração), o limite é a
   quota da conta, 20 instâncias `ml.m5.large`, o que dá ~US$ 2,30/h. Por isso:
   use `--expira` curto e `--email` para receber o alerta de gasto.
@@ -69,9 +81,11 @@ arquivo, e ele fica **fora** do repositório. Entregue a cada aluno a linha dele
 (usuário, senha e link de login) por um canal individual. O Classroom com
 mensagem privada serve.
 
-O script também imprime as instruções para colar no slide: link de login, link
-do CloudShell e as duas variáveis (`TURMA_BUCKET` e `SM_ROLE`). O aluno segue
-a seção **"Modo turma"** do `passo-a-passo.md` do Lab C.
+O script também imprime as instruções para colar no slide: link de login, os
+valores do notebook (nome, tipo, role e lifecycle config) e a variável
+`TURMA_BUCKET` para quem fizer pelo CloudShell. O aluno segue a seção
+**"Modo turma"** do `passo-a-passo.md` do Lab C, que tem a tabela com esses
+valores. A 1ª célula do notebook detecta o modo turma sozinha.
 
 ### 3. Durante a aula
 
@@ -99,12 +113,27 @@ tools/turma/turma.sh limpar --turma pdn-2026-2
 ```
 
 Pede para digitar o nome da turma como confirmação (`--sim` pula a pergunta).
-Apaga os endpoints, configs e modelos dos alunos, para os jobs em andamento,
-remove os usuários, o grupo, a role, o bucket, o orçamento e o arquivo de
-senhas. Os registros dos jobs concluídos ficam no histórico do SageMaker: é
+Na ordem:
+
+1. **Bloqueia na hora** o grupo dos alunos e a role de cada um com um *deny*
+   total. Sessões de console, CloudShell e notebooks já abertos param de
+   funcionar, sem esperar o resto da limpeza.
+2. Para e apaga os **notebooks** da turma, apaga endpoints, configs e modelos e
+   para os jobs em andamento.
+3. Apaga os usuários (senha e chaves), as roles dos alunos, o grupo, a
+   lifecycle config, o bucket, o orçamento e o arquivo de senhas. Os registros dos jobs concluídos ficam no histórico do SageMaker: é
 assim mesmo, eles não custam nada.
 
-## O que foi testado (2026-11-08)
+## O que foi testado
+
+**2026-12-12 (notebook no modo turma):** as políticas foram geradas e validadas
+(JSON válido, dentro do limite de tamanho do IAM) e o detector de modo turma do
+notebook foi conferido com os dois formatos de ARN. **Ainda não rodou numa
+turma real**: na primeira vez, crie uma turma de 1 aluno e confira o notebook
+desse aluno (criar com a lifecycle config, abrir, rodar e desligar sozinho)
+antes de liberar para todos.
+
+### 2026-11-08 (CloudShell)
 
 Turma `kiro-teste` com 2 alunos, na conta principal:
 
